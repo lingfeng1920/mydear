@@ -23,7 +23,7 @@ export const subjects = [
   },
   {
     id: "data",
-    title: "学数据",
+    title: "学数学",
     description: "点一点，认识数量",
     theme: "math",
     icon: "stamp",
