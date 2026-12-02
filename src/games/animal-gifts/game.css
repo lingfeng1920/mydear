@@ -1,0 +1,79 @@
+.game.animal-gifts {
+  --game-accent: #4f5e91;
+  --game-soft: #e8ebf6;
+}
+:where(.animal-gifts) .gift-recipient {
+  position: relative;
+  width: 156px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  margin: 14px auto 0;
+}
+:where(.animal-gifts) .gift-recipient img {
+  width: 75px;
+  height: 64px;
+  object-fit: contain;
+}
+:where(.animal-gifts) .gift-recipient .gift-picture-hint {
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 42px;
+  height: 42px;
+  padding: 3px;
+  border: 1px solid #cbcfe1;
+  border-radius: 12px;
+  background: #f2f2fa;
+}
+:where(.animal-gifts) .gift-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 153px));
+  justify-content: center;
+  gap: clamp(12px, 4vw, 26px);
+  margin: 15px auto 0;
+}
+:where(.animal-gifts) .gift-choice {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 125px;
+  padding: 8px;
+  border: 2px solid #dcd6cc;
+  border-radius: 22px;
+  color: #4a5070;
+  background: #f9eedc;
+  box-shadow: 0 4px 0 #eae0d3;
+}
+:where(.animal-gifts) .gift-choice + .gift-choice {
+  border-color: #d7d9e8;
+  background: #eef0f8;
+}
+:where(.animal-gifts) .gift-choice:hover:not(:disabled),
+:where(.animal-gifts) .gift-choice.demo-listening { border-color: #7f87ab; }
+:where(.animal-gifts) .gift-choice.hint-target,
+:where(.animal-gifts) .gift-choice.choice-confirmed {
+  border-color: var(--game-accent);
+  background: #e7eaf7;
+}
+:where(.animal-gifts) .gift-choice.hint-target:not(:focus-visible),
+:where(.animal-gifts) .gift-choice.choice-confirmed {
+  outline: 2px solid var(--game-accent);
+  outline-offset: 2px;
+}
+:where(.animal-gifts) .gift-picture {
+  width: min(100%, 104px);
+  height: 88px;
+  object-fit: contain;
+  user-select: none;
+}
+:where(.animal-gifts) .gift-word { font-size: 20px; font-weight: 750; line-height: 1.25; }
+@media (prefers-reduced-motion: no-preference) {
+  :where(.animal-gifts) .choice-confirmed .gift-picture,
+  :where(.animal-gifts) .demo-listening .gift-picture,
+  :where(.animal-gifts) .recipient-delighted {
+    animation: post-office-confirm var(--motion-feedback);
+  }
+}

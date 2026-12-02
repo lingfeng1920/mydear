@@ -1,0 +1,294 @@
+import { expect, test } from "@playwright/test";
+
+const offlinePage = new URL("../dist/index.html", import.meta.url).href;
+
+function heading(page, name) {
+  return page.getByRole("heading", { level: 1, name });
+}
+
+async function enterGame(page, subject, game) {
+  await page.goto("/");
+  await page.getByRole("link", { name: new RegExp(subject) }).press("Enter");
+  await expect(heading(page, subject)).toBeFocused();
+  await page.locator(`#game-${game}`).press("Enter");
+}
+
+async function clickNext(page) {
+  const next = page.locator("#next");
+  await expect(next).toBeFocused();
+  await next.press("Enter");
+}
+
+async function restartAndReturn(page, demoTitle, game) {
+  await page.getByRole("button", { name: "再玩一遍" }).click();
+  await expect(heading(page, demoTitle)).toBeFocused();
+  await page.getByRole("link", { name: "返回游戏菜单", exact: true }).press("Enter");
+  await expect(page.locator(`#game-${game}`)).toBeFocused();
+}
+
+async function observePlayback(page) {
+  await page.addInitScript(() => {
+    window.playback = [];
+    const { play, pause } = HTMLMediaElement.prototype;
+    HTMLMediaElement.prototype.play = function () {
+      const clip = new URL(this.src).pathname.split("/").at(-1);
+      const playing = play.call(this);
+      playing.then(() => window.playback.push(`playing:${clip}`), () => {});
+      return playing;
+    };
+    HTMLMediaElement.prototype.pause = function () {
+      if (!this.paused) {
+        const clip = new URL(this.src).pathname.split("/").at(-1);
+        window.playback.push(`paused:${clip}`);
+      }
+      return pause.call(this);
+    };
+  });
+}
+
+async function expectClip(page, event) {
+  await expect.poll(() => page.evaluate(() => window.playback)).toContain(event);
+}
+
+test("英语送信支持引导、答错两次、静音提示和重玩", async ({ page }) => {
+  await enterGame(page, "学英语", "post-office");
+  await expect(heading(page, "先认识小动物")).toBeFocused();
+  await page.getByRole("button", { name: "我来试试" }).press("Enter");
+  await expect(page.locator("#animal-cat")).toHaveClass(/hint-target/);
+  await page.getByRole("button", { name: "小猫" }).press("Enter");
+  await expect(page.locator("#practice")).toBeFocused();
+  await page.locator("#practice").press("Enter");
+
+  const sound = page.getByRole("button", { name: "声音", exact: true });
+  await sound.press("Enter");
+  const animalHint = page.getByRole("img", { name: "找一样的小动物：小狗" });
+  const wrongAnimal = page.getByRole("button", { name: "小猫" });
+  await expect(animalHint).toBeVisible();
+  await wrongAnimal.press("Enter");
+  await expect(page.locator("#game-hint")).toContainText("再找找");
+  await expect(animalHint).toBeVisible();
+  await sound.press("Enter");
+  await expect(animalHint).toHaveCount(0);
+  await expect(page.locator("#game-hint")).toContainText("慢慢找");
+  await wrongAnimal.press("Enter");
+  await expect(page.locator("#animal-dog")).toHaveClass(/hint-target/);
+  for (const animal of ["小狗", "小猫", "小狗"]) {
+    await page.getByRole("button", { name: animal }).press("Enter");
+    await clickNext(page);
+  }
+
+  await expect(heading(page, "信都寄出去啦！")).toBeFocused();
+  await restartAndReturn(page, "先认识小动物", "post-office");
+});
+
+test("数学贴邮票支持示范、贴取、数量纠错和重玩", async ({ page }) => {
+  await enterGame(page, "学数学", "post-office");
+  await expect(heading(page, "跟着贴邮票")).toBeFocused();
+  await page.getByRole("button", { name: "贴第 2 张邮票" }).press("Enter");
+  await expect(page.locator("#practice")).toBeFocused();
+  await page.locator("#practice").press("Enter");
+
+  const send = page.getByRole("button", { name: "寄出", exact: true });
+  await send.press("Enter");
+  await expect(page.locator("#game-hint")).toContainText("还少了");
+  await page.locator("#stamp-0").press("Enter");
+  await page.locator("#stamp-1").press("Enter");
+  await send.press("Enter");
+  await expect(page.locator("#slot-1")).toHaveClass(/hint-target/);
+  await page.getByRole("button", { name: "第 2 张邮票，点一下取回" }).press("Enter");
+  await expect(page.locator("#stamp-1")).toBeFocused();
+  await send.press("Enter");
+  await clickNext(page);
+
+  for (const target of [2, 3]) {
+    await expect(heading(page, `请贴 ${target} 张邮票`)).toBeFocused();
+    for (let stamp = 0; stamp < target; stamp += 1) {
+      await page.locator(`#stamp-${stamp}`).press("Enter");
+    }
+    await send.press("Enter");
+    await clickNext(page);
+  }
+
+  await expect(heading(page, "信都寄出去啦！")).toBeFocused();
+  await restartAndReturn(page, "跟着贴邮票", "post-office");
+});
+
+test("按数字分信支持窄屏上的示范、三道练习及答错提示", async ({ page }) => {
+  await observePlayback(page);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await enterGame(page, "学数学", "mail-sorting");
+  await expectClip(page, "playing:sort-demo.wav");
+  await expect(heading(page, "先来分一次信")).toBeFocused();
+  await expect(page.getByRole("img", { name: "2 封信" })).toBeVisible();
+  await expect(page.locator("#bag-2")).toHaveClass(/hint-target/);
+  await page.locator("#bag-2").press("Enter");
+  await expect(page.locator("#practice")).toBeFocused();
+  await page.locator("#practice").press("Enter");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+
+  await page.locator("#bag-2").press("Enter");
+  await expect(page.locator("#game-hint")).toContainText("再数一次");
+  await page.locator("#bag-2").press("Enter");
+  await expect(page.locator("#bag-1")).toHaveClass(/hint-target/);
+  for (const target of [1, 3, 2]) {
+    await expect(page.locator(".sorting-letter")).toHaveCount(target);
+    await page.locator(`#bag-${target}`).press("Enter");
+    await expect(page.locator(`#bag-${target}`)).toHaveClass(/choice-confirmed/);
+    await clickNext(page);
+  }
+
+  await expect(heading(page, "信都分好啦！")).toBeFocused();
+  await expect(page.getByText("分完 3 组信", { exact: true })).toBeVisible();
+  await restartAndReturn(page, "先来分一次信", "mail-sorting");
+});
+
+test("送礼物支持离线发音、静音看图和重听恢复", async ({ page, context }) => {
+  await observePlayback(page);
+  await context.setOffline(true);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(`${offlinePage}#/english/animal-gifts`);
+  await expect(heading(page, "先认识两份礼物")).toBeVisible();
+  await expect.poll(() => page.locator(".gift-picture").evaluateAll((images) =>
+    images.length === 2 && images.every((image) => image.complete && image.naturalWidth > 0),
+  )).toBe(true);
+  await page.locator("#gift-apple").press("Enter");
+  await expectClip(page, "playing:apple.wav");
+
+  const sound = page.getByRole("button", { name: "声音", exact: true });
+  await sound.press("Enter");
+  await page.locator("#practice").press("Enter");
+  const pictureHint = page.getByRole("img", { name: "找一样的礼物：球" });
+  await expect(pictureHint).toBeVisible();
+  await page.locator("#gift-apple").press("Enter");
+  await expect(page.locator("#game-hint")).toContainText("再找找");
+  await expect(pictureHint).toBeVisible();
+  await page.getByRole("button", { name: "重听" }).press("Enter");
+  await expectClip(page, "playing:ball.wav");
+  await expect(sound).toHaveAttribute("aria-pressed", "true");
+  await expect(pictureHint).toHaveCount(0);
+  await expect(page.locator("#game-hint")).toContainText("慢慢找");
+  await page.locator("#gift-apple").press("Enter");
+  await expect(page.locator("#gift-ball")).toHaveClass(/hint-target/);
+  for (const gift of ["ball", "apple", "apple"]) {
+    await page.locator(`#gift-${gift}`).press("Enter");
+    await expect(page.locator(`#gift-${gift}`)).toHaveClass(/choice-confirmed/);
+    await clickNext(page);
+  }
+
+  await expect(heading(page, "礼物都送到啦！")).toBeFocused();
+  await restartAndReturn(page, "先认识两份礼物", "animal-gifts");
+});
+
+test("四个直接链接均可离线加载，切换游戏会停止上一个语音", async ({ page, context }) => {
+  await observePlayback(page);
+  await context.setOffline(true);
+  const routeTitles = {
+    "/english/post-office": "先认识小动物",
+    "/data/post-office": "跟着贴邮票",
+    "/data/mail-sorting": "先来分一次信",
+    "/english/animal-gifts": "先认识两份礼物",
+  };
+  for (const [route, title] of Object.entries(routeTitles)) {
+    await page.goto("about:blank");
+    await page.goto(`${offlinePage}#${route}`);
+    await expect(heading(page, title)).toBeVisible();
+  }
+
+  await page.getByRole("button", { name: "重听" }).click();
+  await expectClip(page, "playing:gift-demo.wav");
+  await page.getByRole("link", { name: "返回游戏菜单", exact: true }).click();
+  await expectClip(page, "paused:gift-demo.wav");
+  await expect(page.locator("#game-animal-gifts")).toBeFocused();
+  await page.locator("#game-post-office").click();
+  await expectClip(page, "playing:english-demo.wav");
+  await expect(heading(page, "先认识小动物")).toBeFocused();
+});
+
+test("减少动态效果时保留作答反馈，停用进场和庆祝动画", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#/data/mail-sorting");
+  const firstLetter = page.locator(".sorting-letter").first();
+  await expect(firstLetter).toHaveCSS("animation-name", "none");
+  const correctBag = page.locator("#bag-2");
+  await expect(correctBag).toHaveClass(/hint-target/);
+  await correctBag.press("Enter");
+  await expect(correctBag).toHaveClass(/choice-confirmed/);
+  await expect(correctBag.locator(".choice-check")).toHaveCSS("animation-name", "none");
+
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(firstLetter).toHaveCSS("animation-name", "sorting-letter-arrive");
+  await expect(correctBag.locator(".choice-check")).toHaveCSS("animation-name", "post-office-confirm");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.locator("#practice").press("Enter");
+  for (const target of [1, 3, 2]) {
+    await page.locator(`#bag-${target}`).press("Enter");
+    await clickNext(page);
+  }
+  const celebration = page.locator(".complete-illustration");
+  await expect(heading(page, "信都分好啦！")).toBeFocused();
+  await expect(celebration).toHaveCSS("animation-name", "none");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(celebration).toHaveCSS("animation-name", "post-office-finish");
+});
+
+test("游戏背景和短 GIF 支持离线加载、通关切换和减少动态效果", async ({ page, context }) => {
+  await context.setOffline(true);
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(`${offlinePage}#/data/mail-sorting`);
+
+  const gamePage = page.locator(".game-page");
+  await expect(gamePage).toHaveCSS("background-image", /forest-clearing\.webp/);
+  expect(await gamePage.evaluate(async (element) => {
+    const url = getComputedStyle(element).backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+    const artwork = new Image();
+    artwork.src = url;
+    await artwork.decode();
+    return artwork.naturalWidth > 0 && new URL(artwork.src).protocol === "file:";
+  })).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+
+  const decoration = page.locator(".scene-decoration img");
+  const expectDecoration = async (file) => {
+    await expect.poll(() => decoration.evaluate((image) =>
+      image.complete && image.naturalWidth > 0 ? new URL(image.currentSrc).pathname.split("/").at(-1) : null,
+    )).toBe(file);
+  };
+  const currentSource = () => decoration.evaluate((image) => image.currentSrc);
+  const finishSorting = async () => {
+    await page.locator("#bag-2").press("Enter");
+    await page.locator("#practice").press("Enter");
+    for (const target of [1, 3, 2]) {
+      await page.locator(`#bag-${target}`).press("Enter");
+      await clickNext(page);
+    }
+    await expect(heading(page, "信都分好啦！")).toBeFocused();
+  };
+
+  await expectDecoration("airmail.gif");
+  const entry = await currentSource();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expectDecoration("airmail.webp");
+
+  await finishSorting();
+  await expectDecoration("delivery-celebration.webp");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expectDecoration("delivery-celebration.gif");
+  const celebration = await currentSource();
+
+  await page.locator("#restart").press("Enter");
+  await expectDecoration("airmail.gif");
+  expect(await currentSource()).not.toBe(entry);
+  await finishSorting();
+  await expectDecoration("delivery-celebration.gif");
+  expect(await currentSource()).not.toBe(celebration);
+
+  await page.locator(".game-bar .back-button").press("Enter");
+  await expect(heading(page, "学数学")).toBeVisible();
+  await expect(gamePage).toHaveCount(0);
+  await expect(decoration).toHaveCount(0);
+  await page.locator("#game-mail-sorting").press("Enter");
+  await expectDecoration("airmail.gif");
+  expect(await currentSource()).not.toBe(entry);
+});

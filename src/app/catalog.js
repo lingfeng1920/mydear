@@ -1,4 +1,7 @@
-import PostOfficeGame, { playPostOfficeIntro } from "./games/PostOfficeGame.jsx";
+import animalGifts from "../games/animal-gifts/index.js";
+import englishPostOffice from "../games/english-post-office/index.js";
+import mailSorting from "../games/mail-sorting/index.js";
+import stampPostOffice from "../games/stamp-post-office/index.js";
 
 export const homeHref = "#/";
 
@@ -9,17 +12,7 @@ export const subjects = [
     description: "听单词，认识新朋友",
     theme: "english",
     icon: "headphones",
-    games: [
-      {
-        id: "post-office",
-        title: "邮局游戏",
-        description: "听英文名字，给小动物送信",
-        icon: "letter",
-        Component: PostOfficeGame,
-        activity: "english",
-        playIntro: playPostOfficeIntro,
-      },
-    ],
+    games: [englishPostOffice, animalGifts],
   },
   {
     id: "data",
@@ -27,17 +20,7 @@ export const subjects = [
     description: "点一点，认识数量",
     theme: "math",
     icon: "stamp",
-    games: [
-      {
-        id: "post-office",
-        title: "邮局游戏",
-        description: "点数 1–3，给信封贴邮票",
-        icon: "letter",
-        Component: PostOfficeGame,
-        activity: "math",
-        playIntro: playPostOfficeIntro,
-      },
-    ],
+    games: [stampPostOffice, mailSorting],
   },
 ];
 

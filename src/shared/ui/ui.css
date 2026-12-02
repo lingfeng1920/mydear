@@ -1,0 +1,77 @@
+.icon { position: relative; display: inline-block; flex: none; color: inherit; font-style: normal; }
+.icon-letter { width: 20px; height: 15px; border: 1.8px solid currentColor; border-radius: 3px; overflow: hidden; }
+.icon-letter::after { content: ""; position: absolute; width: 13px; height: 13px; border: solid currentColor; border-width: 0 1.7px 1.7px 0; transform: rotate(45deg); left: 1.5px; top: -7px; border-radius: 2px; }
+.icon-volume { width: 22px; height: 18px; }
+.icon-volume::before {
+  content: "";
+  position: absolute;
+  inset: 2px auto 2px 1px;
+  width: 11px;
+  background: currentColor;
+  clip-path: polygon(0 32%, 34% 32%, 100% 0, 100% 100%, 34% 68%, 0 68%);
+}
+.icon-volume::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 3px;
+  height: 12px;
+  width: 10px;
+  border-right: 2px solid;
+  border-radius: 50%;
+}
+.icon-arrow { width: 16px; height: 16px; }
+.icon-arrow::before { content: ""; width: 8px; height: 8px; border: solid currentColor; border-width: 2px 2px 0 0; position: absolute; top: 4px; right: 2px; transform: rotate(45deg); }
+.icon-arrow::after { content: ""; position: absolute; top: 7px; left: 1px; right: 3px; height: 2px; background: currentColor; border-radius: 2px; }
+.icon-arrow.back { transform: rotate(180deg); }
+.icon-headphones {
+  width: 43px;
+  height: 39px;
+  border: 4px solid currentColor;
+  border-radius: 50% 50% 34% 34%;
+  border-bottom-color: transparent;
+}
+.icon-headphones::before, .icon-headphones::after {
+  content: "";
+  position: absolute;
+  top: 17px;
+  width: 10px;
+  height: 16px;
+  background: currentColor;
+  border-radius: 4px;
+}
+.icon-headphones::before { left: -6px; }
+.icon-headphones::after { right: -6px; }
+
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: transparent;
+  min-height: 44px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-weight: 650;
+}
+.back-button:hover { background: #e9eddf; }
+
+.icon-gift {
+  width: 18px;
+  height: 15px;
+  margin-top: 4px;
+  border: 1.6px solid currentColor;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent 42%, currentColor 42% 58%, transparent 58%);
+}
+.icon-gift::before, .icon-gift::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 2px;
+  width: 6px;
+  height: 6px;
+  border: 1.5px solid currentColor;
+  border-radius: 65% 60% 10% 60%;
+}
+.icon-gift::after { left: auto; right: 2px; transform: scaleX(-1); }

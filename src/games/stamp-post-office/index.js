@@ -1,0 +1,10 @@
+import StampPostOfficeGame, { playIntro } from "./StampPostOfficeGame.jsx";
+
+export default {
+  id: "post-office",
+  title: "邮局游戏",
+  description: "点数 1–3，给信封贴邮票",
+  icon: "letter",
+  Component: StampPostOfficeGame,
+  playIntro,
+};

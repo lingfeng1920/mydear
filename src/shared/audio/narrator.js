@@ -1,8 +1,6 @@
-export function assetUrl(path) {
-  return `${import.meta.env.BASE_URL}assets/${path}`;
-}
+import { assetUrl } from "../assetUrl.js";
 
-export function createNarrator({ onDemoWord, onError }) {
+export function createNarrator({ onClipChange, onError }) {
   let player;
   let enabled = true;
   let sequence = 0;
@@ -16,7 +14,7 @@ export function createNarrator({ onDemoWord, onError }) {
       player.onerror = null;
       player.pause();
     }
-    onDemoWord(null);
+    onClipChange(null);
   }
 
   function speak(clips, onClip) {
@@ -30,6 +28,7 @@ export function createNarrator({ onDemoWord, onError }) {
     function playNext() {
       if (currentSequence !== sequence) return;
       const clip = clips[index++];
+      onClipChange(clip ?? null);
       onClip?.(clip);
       if (!clip) return;
 
@@ -43,15 +42,11 @@ export function createNarrator({ onDemoWord, onError }) {
 
       player.onended = () => finish(false);
       player.onerror = () => finish(true);
-      player.src = assetUrl(`audio/${clip}.wav?v=3`);
+      player.src = assetUrl(`audio/${clip}.wav?v=4`);
       player.play().catch(() => finish(true));
     }
 
     playNext();
-  }
-
-  function demo(clips = ["english-demo", "cat", "dog"]) {
-    speak(clips, (clip) => onDemoWord(clip === "cat" || clip === "dog" ? clip : null));
   }
 
   function count(clip) {
@@ -83,5 +78,5 @@ export function createNarrator({ onDemoWord, onError }) {
     if (!enabled) stop();
   }
 
-  return { speak, demo, count, afterCount, setEnabled, stop };
+  return { speak, count, afterCount, setEnabled, stop };
 }

@@ -1,0 +1,227 @@
+import { useImperativeHandle } from "react";
+import { GameButton, GameHeading, ListenButton, PostOfficeLayout } from "../shared/PostOfficeLayout.jsx";
+import { useGameState } from "../shared/useGameState.js";
+import "./game.css";
+
+const mathRounds = [1, 2, 3];
+const counts = ["math-zero", "one", "two", "three"];
+const stampIds = [0, 1, 2];
+
+function initialGame() {
+  return { phase: "demo", round: 0, mistakes: 0, feedback: "", placed: [0] };
+}
+
+function mathTarget(game) {
+  return game.phase === "demo" || game.phase === "demo-done" ? 2 : mathRounds[game.round];
+}
+
+export function playIntro(narrator) {
+  narrator.speak(["math-intro", "one", "math-you-try"]);
+}
+
+function MathActivity({ game, onAddStamp, onRemoveStamp, onCheck, onPractice, onNext, onReplay, nextLabel }) {
+  const demo = game.phase === "demo" || game.phase === "demo-done";
+  const answered = game.phase === "correct" || game.phase === "demo-done";
+  const target = mathTarget(game);
+  const visibleStamps = demo ? stampIds.slice(0, 2) : stampIds;
+  const count = game.placed.length;
+  const shouldHighlight = game.mistakes >= 2 && !answered && count !== target;
+  const helpAdd = shouldHighlight && count < target;
+  const helpRemove = shouldHighlight && count > target;
+  const nextStamp = visibleStamps.find((id) => !game.placed.includes(id));
+  const hint = demo
+    ? answered ? "一共两张邮票。" : "小邮差贴了一张。轮到你，点一张邮票。"
+    : answered ? `一共 ${target} 张，信寄出去啦！` : "点邮票贴上去。贴好了，点寄出。";
+  const title = demo ? answered ? "一起数完啦！" : "跟着贴邮票" : answered ? "贴对啦！" : `请贴 ${target} 张邮票`;
+
+  let next = null;
+  if (game.phase === "demo-done") next = <GameButton action="practice" onClick={onPractice}>开始送信</GameButton>;
+  if (game.phase === "practice") next = <GameButton action="check-stamps" onClick={onCheck}>寄出</GameButton>;
+  if (game.phase === "correct") next = <GameButton action="next" onClick={onNext}>{nextLabel}</GameButton>;
+
+  return (
+    <>
+      <GameHeading title={title} hint={game.feedback || hint} />
+      {!demo && !answered && (
+        <div className="count-target" aria-hidden="true">
+          {Array.from({ length: target }, (_, index) => <span key={index} className="count-dot" />)}
+        </div>
+      )}
+      <ListenButton onClick={onReplay} />
+      <div className={`envelope${demo ? " two-slots" : ""}`} role="group" aria-label={`信封，已贴 ${count} 张邮票`}>
+        {visibleStamps.map((position) => {
+          const id = game.placed[position];
+          if (id === undefined) return <div key={position} className="slot" aria-hidden="true" />;
+          const highlighted = helpRemove && position === count - 1 ? " hint-target" : "";
+          return (
+            <button
+              type="button"
+              key={position}
+              id={`slot-${id}`}
+              className={`slot filled${highlighted}`}
+              aria-label={`第 ${position + 1} 张邮票，点一下取回`}
+              disabled={demo || answered}
+              onClick={() => onRemoveStamp(id)}
+            >
+              <span className="postmark" aria-hidden="true">🍃</span>
+              <span className="stamp-number" aria-hidden="true">{position + 1}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className={`stamp-tray${demo ? " two-slots" : ""}`} role="group" aria-label="邮票盒">
+        {visibleStamps.map((id) => {
+          const used = game.placed.includes(id);
+          const highlight = (game.phase === "demo" || helpAdd) && nextStamp === id ? " hint-target" : "";
+          return (
+            <button
+              type="button"
+              key={id}
+              id={`stamp-${id}`}
+              className={`stamp${used ? " in-place" : ""}${highlight}`}
+              aria-label={`贴第 ${id + 1} 张邮票`}
+              disabled={used || answered}
+              onClick={() => onAddStamp(id)}
+            >
+              <span aria-hidden="true">{used ? "·" : "🍃"}</span>
+            </button>
+          );
+        })}
+      </div>
+      {next && <div className="game-controls">{next}</div>}
+    </>
+  );
+}
+
+export default function StampPostOfficeGame({
+  ref, backHref, navigate, narrator, enableSound, announce,
+}) {
+  const [game, update] = useGameState(initialGame);
+  const total = mathRounds.length;
+  const nextLabel = game.round + 1 === total ? "收工啦" : "下一封信";
+
+  function playPrompt(next) {
+    if (next.phase === "demo") {
+      playIntro(narrator);
+      return;
+    }
+    if (next.phase === "complete") {
+      narrator.speak(["complete"]);
+      return;
+    }
+    if (next.phase === "demo-done") {
+      narrator.speak(["one", "two", "math-total-2"]);
+      return;
+    }
+    const target = mathTarget(next);
+    if (next.phase === "correct") {
+      narrator.speak([`math-total-${target}`]);
+      return;
+    }
+    const task = `math-task-${target}`;
+    narrator.speak(next.round === 0 ? [task, "math-check"] : [task]);
+  }
+
+  function replay() {
+    enableSound();
+    playPrompt(game);
+  }
+
+  useImperativeHandle(ref, () => ({ replay }));
+
+  function beginPractice(round) {
+    const next = { ...game, phase: "practice", round, mistakes: 0, feedback: "", placed: [] };
+    update(next, "page-heading");
+    playPrompt(next);
+  }
+
+  function addStamp(id) {
+    if (game.phase !== "demo" && game.phase !== "practice") return;
+    if (game.placed.includes(id)) return;
+    const placed = [...game.placed, id];
+    const count = placed.length;
+    const next = { ...game, placed, feedback: "" };
+
+    if (game.phase === "demo") {
+      next.phase = "demo-done";
+      update(next, "practice");
+      announce("一共两张邮票。现在可以开始送信。");
+      playPrompt(next);
+      return;
+    }
+
+    const nextStamp = stampIds.find((stamp) => !placed.includes(stamp));
+    update(next, count === mathTarget(game) || nextStamp === undefined ? "check-stamps" : `stamp-${nextStamp}`);
+    announce(`已贴 ${count} 张邮票。`);
+    narrator.count(counts[count]);
+  }
+
+  function removeStamp(id) {
+    if (game.phase !== "practice" || !game.placed.includes(id)) return;
+    const placed = game.placed.filter((stamp) => stamp !== id);
+    update({ ...game, placed, feedback: "" }, `stamp-${id}`);
+    announce(`已贴 ${placed.length} 张邮票。`);
+    narrator.count(counts[placed.length]);
+  }
+
+  function checkStamps() {
+    if (game.phase !== "practice") return;
+    const target = mathTarget(game);
+    const count = game.placed.length;
+
+    if (count === target) {
+      update({ ...game, phase: "correct", feedback: "" }, "next");
+      announce(`一共 ${target} 张，信寄出去啦！`);
+      narrator.afterCount([`math-total-${target}`, "success"]);
+      return;
+    }
+
+    const mistakes = game.mistakes + 1;
+    const add = count < target;
+    const direction = add ? "math-add" : "math-remove";
+    const feedback = add ? "还少了，点一张邮票补上。" : "贴多了，点一张贴好的邮票拿回来。";
+    update({ ...game, mistakes, feedback }, "check-stamps");
+    announce(feedback);
+    narrator.afterCount(mistakes >= 2 ? ["math-hint", direction] : [direction]);
+  }
+
+  function nextRound() {
+    if (game.phase !== "correct") return;
+    if (game.round + 1 < total) {
+      beginPractice(game.round + 1);
+      return;
+    }
+    const next = { ...game, phase: "complete" };
+    update(next, "page-heading", true);
+    announce("信都寄出去啦！");
+    playPrompt(next);
+  }
+
+  function restart() {
+    const next = initialGame();
+    update(next, "page-heading", true);
+    playPrompt(next);
+  }
+
+  return (
+    <PostOfficeLayout
+      className="stamp-post-office"
+      game={game}
+      total={total}
+      backHref={backHref}
+      navigate={navigate}
+      onRestart={restart}
+    >
+      <MathActivity
+        game={game}
+        onAddStamp={addStamp}
+        onRemoveStamp={removeStamp}
+        onCheck={checkStamps}
+        onPractice={() => beginPractice(0)}
+        onNext={nextRound}
+        onReplay={replay}
+        nextLabel={nextLabel}
+      />
+    </PostOfficeLayout>
+  );
+}

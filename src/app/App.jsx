@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { BackLink, CardIcon, Icon, MenuCard } from "./components.jsx";
+import { createNarrator } from "../shared/audio/narrator.js";
+import { BackLink, CardIcon, Icon, MenuCard } from "../shared/ui/components.jsx";
 import { gameHref, homeHref, resolveRoute, subjectHref, subjects } from "./catalog.js";
-import { createNarrator } from "./narrator.js";
 
 function currentPath() {
   return window.location.hash || homeHref;
@@ -97,7 +97,7 @@ function SubjectMenu({ subject, navigate, narrator }) {
                 title={game.title}
                 description={game.description}
                 href={href}
-                onClick={(event) => navigate(event, href, () => game.playIntro?.(narrator, game.activity))}
+                onClick={(event) => navigate(event, href, () => game.playIntro?.(narrator))}
               />
             );
           })}
@@ -112,9 +112,9 @@ export default function App() {
   const pathRef = useRef(navigation.path);
   const gameRef = useRef(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [demoWord, setDemoWord] = useState(null);
+  const [activeClip, setActiveClip] = useState(null);
   const [announcement, announce] = useState("");
-  const [narrator] = useState(() => createNarrator({ onDemoWord: setDemoWord, onError: announce }));
+  const [narrator] = useState(() => createNarrator({ onClipChange: setActiveClip, onError: announce }));
 
   const { subject, game } = resolveRoute(navigation.path);
 
@@ -174,7 +174,7 @@ export default function App() {
       return;
     }
     enableSound();
-    if (game) gameRef.current?.replay();
+    if (game) gameRef.current?.replay?.();
     else if (!subject) narrator.speak(["home"]);
   }
 
@@ -183,16 +183,16 @@ export default function App() {
   return (
     <>
       <Header navigate={navigate} soundEnabled={soundEnabled} onToggleSound={toggleSound} />
-      <main id="screen" className="page">
+      <main id="screen" className={Game ? "page game-page" : "page"}>
         {Game ? (
           <Game
             key={navigation.path}
             ref={gameRef}
-            activity={game.activity}
             backHref={subjectHref(subject)}
             navigate={navigate}
             narrator={narrator}
-            demoWord={demoWord}
+            activeClip={activeClip}
+            soundEnabled={soundEnabled}
             enableSound={enableSound}
             announce={announce}
           />

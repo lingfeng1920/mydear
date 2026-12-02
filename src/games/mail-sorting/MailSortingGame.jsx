@@ -1,0 +1,126 @@
+import { useImperativeHandle } from "react";
+import { Icon } from "../../shared/ui/components.jsx";
+import { GameButton, GameHeading, ListenButton, PostOfficeLayout } from "../shared/PostOfficeLayout.jsx";
+import { useGameState } from "../shared/useGameState.js";
+import "./game.css";
+
+const demoRound = { answer: 2, options: [1, 2] };
+const rounds = [
+  { answer: 1, options: [2, 1] },
+  { answer: 3, options: [3, 2] },
+  { answer: 2, options: [2, 3] },
+];
+const progress = { itemName: "组信", completionVerb: "分完" };
+const completion = { title: "信都分好啦！", hint: "每封信都进了合适的邮袋。" };
+
+function initialGame() {
+  return { phase: "demo", round: 0, mistakes: 0 };
+}
+
+export function playIntro(narrator) {
+  narrator.speak(["sort-demo"]);
+}
+
+export default function MailSortingGame({ ref, backHref, navigate, narrator, enableSound, announce }) {
+  const [game, update] = useGameState(initialGame);
+  const demo = game.phase === "demo" || game.phase === "demo-done";
+  const answered = game.phase === "correct" || game.phase === "demo-done";
+  const round = demo ? demoRound : rounds[game.round];
+  const lastRound = game.round === rounds.length - 1;
+
+  function replay() {
+    enableSound();
+    if (game.phase === "complete") narrator.speak(["sort-complete"]);
+    else if (answered) narrator.speak(["success"]);
+    else if (demo) playIntro(narrator);
+    else narrator.speak(["sort-question"]);
+  }
+
+  useImperativeHandle(ref, () => ({ replay }));
+
+  function chooseBag(number) {
+    if (answered || game.phase === "complete") return;
+    if (number === round.answer) {
+      update({ ...game, phase: demo ? "demo-done" : "correct" }, demo ? "practice" : "next");
+      announce(`分对啦，${round.answer} 封信进了 ${number} 号邮袋！`);
+      narrator.speak(["success"]);
+      return;
+    }
+    const mistakes = game.mistakes + 1;
+    const assisted = demo || mistakes >= 2;
+    update({ ...game, mistakes }, `bag-${number}`);
+    announce(assisted ? "试试亮起来的邮袋。" : "再数一次信，找找相同的数字。");
+    narrator.speak([assisted ? "sort-hint" : "sort-question"]);
+  }
+
+  function beginRound(index) {
+    update({ phase: "practice", round: index, mistakes: 0 }, "page-heading");
+    narrator.speak(["sort-question"]);
+  }
+
+  function nextRound() {
+    if (!lastRound) {
+      beginRound(game.round + 1);
+      return;
+    }
+    update({ ...game, phase: "complete" }, "page-heading", true);
+    announce(completion.title);
+    narrator.speak(["sort-complete"]);
+  }
+
+  function restart() {
+    update(initialGame(), "page-heading", true);
+    playIntro(narrator);
+  }
+
+  const title = answered ? "分对啦！" : demo ? "先来分一次信" : "这些信进哪个邮袋？";
+  let hint = "数一数有几封信，再点相同数字的邮袋。";
+  if (answered) hint = `${round.answer} 封信进了 ${round.answer} 号邮袋。`;
+  else if (game.mistakes && (demo || game.mistakes >= 2)) hint = "试试亮起来的邮袋。";
+  else if (game.mistakes) hint = "再数一次信，找找相同的数字。";
+
+  return (
+    <PostOfficeLayout
+      className="mail-sorting" game={game} total={rounds.length} backHref={backHref}
+      navigate={navigate} onRestart={restart} progress={progress} completion={completion}
+    >
+      <GameHeading title={title} hint={hint} />
+      <ListenButton onClick={replay} />
+      <div key={demo ? "demo" : game.round} className="sorting-letters" role="img" aria-label={`${round.answer} 封信`}>
+        {Array.from({ length: round.answer }, (_, index) => (
+          <span key={index} className="sorting-letter" aria-hidden="true"><Icon name="letter" /><span /></span>
+        ))}
+      </div>
+      <div className="sorting-bags" role="group" aria-label="选择邮袋">
+        {round.options.map((number) => {
+          const isAnswer = number === round.answer;
+          const highlighted = !answered && isAnswer && (demo || game.mistakes >= 2);
+          const confirmed = answered && isAnswer;
+          return (
+            <button
+              key={number}
+              type="button"
+              id={`bag-${number}`}
+              className={`sorting-bag${highlighted ? " hint-target" : ""}${confirmed ? " choice-confirmed" : ""}`}
+              aria-label={`${number} 号邮袋`}
+              disabled={answered}
+              onClick={() => chooseBag(number)}
+            >
+              <span className="sorting-bag-label" aria-hidden="true">{number}</span>
+              {confirmed && <span className="choice-check" aria-hidden="true">✓</span>}
+            </button>
+          );
+        })}
+      </div>
+      {answered && (
+        <div className="game-controls">
+          {demo ? (
+            <GameButton action="practice" onClick={() => beginRound(0)}>开始分信</GameButton>
+          ) : (
+            <GameButton action="next" onClick={nextRound}>{lastRound ? "收工啦" : "下一组信"}</GameButton>
+          )}
+        </div>
+      )}
+    </PostOfficeLayout>
+  );
+}

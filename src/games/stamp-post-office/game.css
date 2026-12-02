@@ -1,0 +1,89 @@
+.game.stamp-post-office { --game-accent: #9c491f; --game-soft: #faebdc; }
+
+:where(.stamp-post-office) .count-target {
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 9px;
+  color: #8e4527;
+}
+:where(.stamp-post-office) .count-dot { width: 12px; height: 12px; border-radius: 50%; background: currentColor; }
+:where(.stamp-post-office) .envelope {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  justify-content: center;
+  grid-template-columns: repeat(3, minmax(40px, 71px));
+  gap: clamp(8px, 2vw, 14px);
+  max-width: 320px;
+  margin: 16px auto 0;
+  padding: 19px 14px;
+  overflow: hidden;
+  border: 1px solid #ddcba5;
+  border-radius: 16px;
+  background: #faefcf;
+  box-shadow: inset 0 -3px #f3e3ba;
+}
+:where(.stamp-post-office) .envelope.two-slots { grid-template-columns: repeat(2, minmax(40px, 71px)); }
+:where(.stamp-post-office) .envelope::before, :where(.stamp-post-office) .envelope::after {
+  content: "";
+  position: absolute;
+  top: 49%;
+  width: 46%;
+  height: 1px;
+  z-index: -1;
+  background: #e6d2a8;
+}
+:where(.stamp-post-office) .envelope::before { left: -3%; transform: rotate(27deg); }
+:where(.stamp-post-office) .envelope::after { right: -3%; transform: rotate(-27deg); }
+:where(.stamp-post-office) .slot, :where(.stamp-post-office) .stamp {
+  width: 100%;
+  min-height: 60px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 1px;
+  border-radius: 9px;
+}
+:where(.stamp-post-office) .slot {
+  border: 2px dashed #b49468;
+  color: #75583c;
+  background: #fffbeb;
+  font-size: 20px;
+}
+:where(.stamp-post-office) .slot.filled, :where(.stamp-post-office) .stamp:not(:disabled) {
+  background: #f6d5ae;
+  border: 2px dashed #b86d3e;
+  color: #70361d;
+}
+:where(.stamp-post-office) .slot.filled:hover:not(:disabled), :where(.stamp-post-office) .stamp:hover:not(:disabled) { background: #f1c88f; }
+:where(.stamp-post-office) .slot.filled:disabled { opacity: 1; }
+:where(.stamp-post-office) .stamp-tray {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(48px, 68px));
+  justify-content: center;
+  gap: 11px;
+  margin: 13px auto 0;
+}
+:where(.stamp-post-office) .stamp-tray.two-slots { grid-template-columns: repeat(2, minmax(48px, 68px)); }
+:where(.stamp-post-office) .stamp {
+  border: 2px dashed #e1d7bd;
+  background: #fcf9ee;
+  font-size: 26px;
+  line-height: 1;
+}
+:where(.stamp-post-office) .postmark { position: relative; display: grid; place-items: center; width: 29px; height: 26px; font-size: 22px; line-height: 1; }
+:where(.stamp-post-office) .slot .postmark { font-size: 19px; height: 21px; }
+:where(.stamp-post-office) .stamp-number { font-weight: 750; font-size: 14px; line-height: 1; }
+:where(.stamp-post-office) .stamp.in-place { color: #aa9a81; }
+:where(.stamp-post-office) .slot.hint-target, :where(.stamp-post-office) .stamp.hint-target { outline: 3px solid #9c491f; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(.stamp-post-office) .slot.filled .postmark { animation: stamp-lands var(--motion-enter) both; }
+}
+@keyframes stamp-lands {
+  from { opacity: 0; transform: translateY(-15px) rotate(-10deg); }
+  to { opacity: 1; transform: translateY(0) rotate(0); }
+}

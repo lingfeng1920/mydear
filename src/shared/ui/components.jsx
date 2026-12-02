@@ -1,3 +1,5 @@
+import "./ui.css";
+
 export function Icon({ name, className = "" }) {
   return <i className={`icon icon-${name} ${className}`.trim()} aria-hidden="true" />;
 }
@@ -8,14 +10,6 @@ export function BackLink({ href, navigate, children, className = "" }) {
       <Icon name="arrow" className="back" />
       {children}
     </a>
-  );
-}
-
-export function GameButton({ action, onClick, children }) {
-  return (
-    <button type="button" id={action} className="primary-button" data-action={action} onClick={onClick}>
-      {children} <Icon name="arrow" />
-    </button>
   );
 }
 
