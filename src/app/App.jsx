@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createNarrator } from "../shared/audio/narrator.js";
 import { BackLink, CardIcon, Icon, MenuCard } from "../shared/ui/components.jsx";
+import { StoryShelf } from "../stories/StoryShelf.jsx";
+import { storyShelfHref } from "../stories/bookCatalog.js";
 import { gameHref, homeHref, resolveRoute, subjectHref, subjects } from "./catalog.js";
 
 function currentPath() {
@@ -66,6 +68,15 @@ function Home({ navigate }) {
               />
             );
           })}
+          <MenuCard
+            id="storybook-card"
+            theme="bedtime-card"
+            icon="book"
+            title="故事书"
+            description="挑一本书，走进故事里"
+            href={storyShelfHref}
+            onClick={(event) => navigate(event, storyShelfHref)}
+          />
         </div>
       </section>
     </>
@@ -116,7 +127,7 @@ export default function App() {
   const [announcement, announce] = useState("");
   const [narrator] = useState(() => createNarrator({ onClipChange: setActiveClip, onError: announce }));
 
-  const { subject, game } = resolveRoute(navigation.path);
+  const { subject, game, shelf, book } = resolveRoute(navigation.path);
 
   const changeLocation = useCallback((path) => {
     const previousPath = pathRef.current;
@@ -143,14 +154,18 @@ export default function App() {
     if (navigation.previousPath === null) return;
     const previous = resolveRoute(navigation.previousPath);
     let focusId = "page-heading";
-    if (!subject && previous.subject) {
+    if (navigation.path === homeHref && (previous.shelf || previous.book)) {
+      focusId = "storybook-card";
+    } else if (shelf && previous.book) {
+      focusId = `book-${previous.book.id}`;
+    } else if (navigation.path === homeHref && previous.subject) {
       focusId = subjectCardId(previous.subject);
     } else if (subject && !game && previous.subject === subject && previous.game) {
       focusId = gameCardId(previous.game);
     }
     window.scrollTo(0, 0);
     document.getElementById(focusId)?.focus({ preventScroll: focusId === "page-heading" });
-  }, [navigation, subject, game]);
+  }, [navigation, subject, game, shelf]);
 
   function navigate(event, href, playIntro) {
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -175,15 +190,16 @@ export default function App() {
     }
     enableSound();
     if (game) gameRef.current?.replay?.();
-    else if (!subject) narrator.speak(["home"]);
+    else if (!subject && !shelf && !book) narrator.speak(["home"]);
   }
 
   const Game = game?.Component;
+  const StoryReader = book?.Component;
 
   return (
     <>
-      <Header navigate={navigate} soundEnabled={soundEnabled} onToggleSound={toggleSound} />
-      <main id="screen" className={Game ? "page game-page" : "page"} data-scene={game?.scene}>
+      {!StoryReader && <Header navigate={navigate} soundEnabled={soundEnabled} onToggleSound={toggleSound} />}
+      <main id="screen" className={Game ? "page game-page" : StoryReader ? "story-reader-page" : "page"} data-scene={game?.scene}>
         {Game && (
           <div key={navigation.path} className="scene-atmosphere" aria-hidden="true">
             <span /><span /><span />
@@ -203,6 +219,18 @@ export default function App() {
           />
         ) : subject ? (
           <SubjectMenu subject={subject} navigate={navigate} narrator={narrator} />
+        ) : StoryReader ? (
+          <StoryReader
+            key={navigation.path}
+            book={book}
+            backHref={storyShelfHref}
+            animateOpening={navigation.previousPath === storyShelfHref}
+            navigate={navigate}
+            soundEnabled={soundEnabled}
+            onToggleSound={toggleSound}
+          />
+        ) : shelf ? (
+          <StoryShelf homeHref={homeHref} navigate={navigate} />
         ) : (
           <Home navigate={navigate} />
         )}

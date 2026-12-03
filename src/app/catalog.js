@@ -4,6 +4,7 @@ import englishPostOffice from "../games/english-post-office/index.js";
 import mailSorting from "../games/mail-sorting/index.js";
 import parcelTrain from "../games/parcel-train/index.js";
 import stampPostOffice from "../games/stamp-post-office/index.js";
+import { goodnightBook, storyBookHref, storyBooks, storyShelfHref } from "../stories/bookCatalog.js";
 
 export const homeHref = "#/";
 
@@ -35,6 +36,9 @@ export function gameHref(subject, game) {
 }
 
 export function resolveRoute(path) {
+  if (path === storyShelfHref) return { shelf: true };
+  const book = path === "#/bedtime" ? goodnightBook : storyBooks.find((entry) => storyBookHref(entry) === path);
+  if (book) return { book };
   if (!path.startsWith("#/")) return {};
   const [subjectId, gameId, extra] = path.slice(2).split("/");
   const subject = subjects.find(({ id }) => id === subjectId);

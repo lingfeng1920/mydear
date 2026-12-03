@@ -2,7 +2,7 @@
 
 ## 普通话旁白
 
-全项目的普通话旁白、操作提示和计数统一使用 [Microsoft Edge 大声朗读](https://www.microsoft.com/en-us/edge/features/read-aloud) 的晓晓音色（`zh-CN-XiaoxiaoNeural`）。沿用邮局游戏的合成参数，语速 `-6%`、音调 `-2Hz`、音量 `+0%`。
+小游戏和睡前故事的普通话旁白、操作提示和计数使用 [Microsoft Edge 大声朗读](https://www.microsoft.com/en-us/edge/features/read-aloud) 的晓晓音色（`zh-CN-XiaoxiaoNeural`）。沿用邮局游戏的合成参数，语速 `-6%`、音调 `-2Hz`、音量 `+0%`。
 
 台词由本项目编写。可用以下命令生成新台词。
 
@@ -17,6 +17,8 @@ edge-tts --voice zh-CN-XiaoxiaoNeural --rate=-6% --pitch=-2Hz --volume=+0% --tex
 小车送包裹的 `cargo-demo.wav`、`cargo-question.wav`、`cargo-retry.wav`、`cargo-complete.wav` 、空车厢提示 `cargo-zero.wav` 和数字四、五的提示也使用晓晓的同一参数。
 
 小飞机送信的示范、关卡提示、取信和多站进度、重试、通关录音（`air-*.wav`）使用相同的合成与音量参数。送达时复用 `success.wav`。
+
+睡前故事《小狐狸送出最后一封晚安信》的 `../stories/goodnight-letter.wav` 使用相同的晓晓音色、合成参数和音量处理。13 段旁白按五幕拼接并加入停顿。字幕以合成后音轨的片段起点为准，踏上木桥、递信、挂灯笼和熄灯等动作按旁白的逐词时间点编排。
 
 ## 英文单词
 
