@@ -87,3 +87,35 @@
   from { opacity: 0; transform: translateY(-7px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+:where(.mail-sorting) .compare-bags { margin-top: 26px; }
+:where(.mail-sorting) .bag-letters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  color: var(--game-accent);
+}
+:where(.mail-sorting) .bag-letters .icon { background: #fff4dc; }
+:where(.mail-sorting) .sorting-letters.send-left { --sorting-flight-x: clamp(-87px, -10vw, -37px); }
+:where(.mail-sorting) .sorting-letters.send-right { --sorting-flight-x: clamp(37px, 10vw, 87px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(.mail-sorting) .sorting-letters:is(.send-left, .send-right) .sorting-letter {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+    animation-name: sort-into-bag;
+    animation-duration: 650ms;
+    animation-timing-function: ease-in-out;
+  }
+  :where(.mail-sorting) .choice-confirmed .bag-letters {
+    animation: post-office-confirm var(--motion-feedback);
+  }
+}
+
+@keyframes sort-into-bag {
+  from { transform: translate(0); opacity: 1; }
+  60% { opacity: 1; }
+  to { transform: translate(var(--sorting-flight-x), 96px) scale(.42) rotate(10deg); opacity: 0; }
+}

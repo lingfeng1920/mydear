@@ -51,6 +51,14 @@ export function GameButton({ action, onClick, children }) {
   );
 }
 
+export function DeliveryFlight({ src }) {
+  return (
+    <span className="delivery-flight" aria-hidden="true">
+      {src ? <img src={src} alt="" /> : <Icon name="letter" />}
+    </span>
+  );
+}
+
 function SceneDecoration({ complete }) {
   const image = complete ? "delivery-celebration" : "airmail";
   const playbackId = encodeURIComponent(useId());
@@ -68,7 +76,7 @@ function SceneDecoration({ complete }) {
 }
 
 export function PostOfficeLayout({
-  className, game, total, backHref, navigate, onRestart, progress, completion, children,
+  className, game, total, backHref, navigate, onRestart, progress, completion, onReplay, children,
 }) {
   const complete = game.phase === "complete";
 
@@ -83,6 +91,7 @@ export function PostOfficeLayout({
           <>
             <div className="complete-illustration" aria-hidden="true">{completion?.illustration ?? "💌"}</div>
             <GameHeading title={completion?.title ?? "信都寄出去啦！"} hint={completion?.hint ?? "谢谢你帮小邮差送信。"} />
+            {onReplay && <ListenButton onClick={onReplay} />}
             <div className="game-controls">
               <GameButton action="restart" onClick={onRestart}>再玩一遍</GameButton>
               <a className="secondary-button" href={backHref} onClick={(event) => navigate(event, backHref)}>返回游戏菜单</a>

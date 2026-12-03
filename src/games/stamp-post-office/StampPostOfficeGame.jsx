@@ -1,18 +1,24 @@
 import { useImperativeHandle } from "react";
-import { GameButton, GameHeading, ListenButton, PostOfficeLayout } from "../shared/PostOfficeLayout.jsx";
+import { DeliveryFlight, GameButton, GameHeading, ListenButton, PostOfficeLayout } from "../shared/PostOfficeLayout.jsx";
+import { cycleDecks } from "../shared/roundDeck.js";
 import { useGameState } from "../shared/useGameState.js";
 import "./game.css";
 
-const mathRounds = [1, 2, 3];
+const decks = [
+  [{ target: 1 }, { target: 2 }, { target: 3 }, { target: 1, preset: [0, 1, 2] }],
+  [{ target: 2 }, { target: 3 }, { target: 1 }, { target: 2, preset: [0, 1, 2] }],
+  [{ target: 3 }, { target: 1 }, { target: 2 }, { target: 1, preset: [0, 2] }],
+];
+const nextDeck = cycleDecks(decks);
 const counts = ["math-zero", "one", "two", "three"];
 const stampIds = [0, 1, 2];
 
 function initialGame() {
-  return { phase: "demo", round: 0, mistakes: 0, feedback: "", placed: [0] };
+  return { phase: "demo", rounds: decks[0], round: 0, mistakes: 0, feedback: "", placed: [0] };
 }
 
 function mathTarget(game) {
-  return game.phase === "demo" || game.phase === "demo-done" ? 2 : mathRounds[game.round];
+  return game.phase === "demo" || game.phase === "demo-done" ? 2 : game.rounds[game.round].target;
 }
 
 export function playIntro(narrator) {
@@ -29,10 +35,13 @@ function MathActivity({ game, onAddStamp, onRemoveStamp, onCheck, onPractice, on
   const helpAdd = shouldHighlight && count < target;
   const helpRemove = shouldHighlight && count > target;
   const nextStamp = visibleStamps.find((id) => !game.placed.includes(id));
+  const adjust = !demo && game.rounds[game.round].preset;
   const hint = demo
     ? answered ? "一共两张邮票。" : "小邮差贴了一张。轮到你，点一张邮票。"
-    : answered ? `一共 ${target} 张，信寄出去啦！` : "点邮票贴上去。贴好了，点寄出。";
-  const title = demo ? answered ? "一起数完啦！" : "跟着贴邮票" : answered ? "贴对啦！" : `请贴 ${target} 张邮票`;
+    : answered ? `一共 ${target} 张，信寄出去啦！`
+      : adjust ? `只留下 ${target} 张。点贴好的邮票可以取回。` : "点邮票贴上去。贴好了，点寄出。";
+  const title = demo ? answered ? "一起数完啦！" : "跟着贴邮票"
+    : answered ? "贴对啦！" : adjust ? "取回多余的邮票" : `请贴 ${target} 张邮票`;
 
   let next = null;
   if (game.phase === "demo-done") next = <GameButton action="practice" onClick={onPractice}>开始送信</GameButton>;
@@ -48,26 +57,29 @@ function MathActivity({ game, onAddStamp, onRemoveStamp, onCheck, onPractice, on
         </div>
       )}
       <ListenButton onClick={onReplay} />
-      <div className={`envelope${demo ? " two-slots" : ""}`} role="group" aria-label={`信封，已贴 ${count} 张邮票`}>
-        {visibleStamps.map((position) => {
-          const id = game.placed[position];
-          if (id === undefined) return <div key={position} className="slot" aria-hidden="true" />;
-          const highlighted = helpRemove && position === count - 1 ? " hint-target" : "";
-          return (
-            <button
-              type="button"
-              key={position}
-              id={`slot-${id}`}
-              className={`slot filled${highlighted}`}
-              aria-label={`第 ${position + 1} 张邮票，点一下取回`}
-              disabled={demo || answered}
-              onClick={() => onRemoveStamp(id)}
-            >
-              <span className="postmark" aria-hidden="true">🍃</span>
-              <span className="stamp-number" aria-hidden="true">{position + 1}</span>
-            </button>
-          );
-        })}
+      <div className="stamp-delivery">
+        <div className={`envelope${demo ? " two-slots" : ""}${game.phase === "correct" ? " sent-envelope" : ""}`} role="group" aria-label={`信封，已贴 ${count} 张邮票`}>
+          {visibleStamps.map((position) => {
+            const id = game.placed[position];
+            if (id === undefined) return <div key={position} className="slot" aria-hidden="true" />;
+            const highlighted = helpRemove && position === count - 1 ? " hint-target" : "";
+            return (
+              <button
+                type="button"
+                key={position}
+                id={`slot-${id}`}
+                className={`slot filled${highlighted}`}
+                aria-label={`第 ${position + 1} 张邮票，点一下取回`}
+                disabled={demo || answered}
+                onClick={() => onRemoveStamp(id)}
+              >
+                <span className="postmark" aria-hidden="true">🍃</span>
+                <span className="stamp-number" aria-hidden="true">{position + 1}</span>
+              </button>
+            );
+          })}
+        </div>
+        {game.phase === "correct" && <DeliveryFlight />}
       </div>
       <div className={`stamp-tray${demo ? " two-slots" : ""}`} role="group" aria-label="邮票盒">
         {visibleStamps.map((id) => {
@@ -97,7 +109,7 @@ export default function StampPostOfficeGame({
   ref, backHref, navigate, narrator, enableSound, announce,
 }) {
   const [game, update] = useGameState(initialGame);
-  const total = mathRounds.length;
+  const total = game.rounds.length;
   const nextLabel = game.round + 1 === total ? "收工啦" : "下一封信";
 
   function playPrompt(next) {
@@ -118,6 +130,10 @@ export default function StampPostOfficeGame({
       narrator.speak([`math-total-${target}`]);
       return;
     }
+    if (next.rounds[next.round].preset) {
+      narrator.speak([`math-adjust-${target}`]);
+      return;
+    }
     const task = `math-task-${target}`;
     narrator.speak(next.round === 0 ? [task, "math-check"] : [task]);
   }
@@ -129,9 +145,10 @@ export default function StampPostOfficeGame({
 
   useImperativeHandle(ref, () => ({ replay }));
 
-  function beginPractice(round) {
-    const next = { ...game, phase: "practice", round, mistakes: 0, feedback: "", placed: [] };
-    update(next, "page-heading");
+  function beginPractice(round, resetScroll = false) {
+    const rounds = round === 0 ? nextDeck() : game.rounds;
+    const next = { ...game, phase: "practice", rounds, round, mistakes: 0, feedback: "", placed: rounds[round].preset ?? [] };
+    update(next, "page-heading", resetScroll);
     playPrompt(next);
   }
 
@@ -198,9 +215,7 @@ export default function StampPostOfficeGame({
   }
 
   function restart() {
-    const next = initialGame();
-    update(next, "page-heading", true);
-    playPrompt(next);
+    beginPractice(0, true);
   }
 
   return (

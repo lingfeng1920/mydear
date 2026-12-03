@@ -183,7 +183,12 @@ export default function App() {
   return (
     <>
       <Header navigate={navigate} soundEnabled={soundEnabled} onToggleSound={toggleSound} />
-      <main id="screen" className={Game ? "page game-page" : "page"}>
+      <main id="screen" className={Game ? "page game-page" : "page"} data-scene={game?.scene}>
+        {Game && (
+          <div key={navigation.path} className="scene-atmosphere" aria-hidden="true">
+            <span /><span /><span />
+          </div>
+        )}
         {Game ? (
           <Game
             key={navigation.path}

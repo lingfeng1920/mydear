@@ -1,6 +1,8 @@
+import airMail from "../games/air-mail/index.js";
 import animalGifts from "../games/animal-gifts/index.js";
 import englishPostOffice from "../games/english-post-office/index.js";
 import mailSorting from "../games/mail-sorting/index.js";
+import parcelTrain from "../games/parcel-train/index.js";
 import stampPostOffice from "../games/stamp-post-office/index.js";
 
 export const homeHref = "#/";
@@ -20,7 +22,7 @@ export const subjects = [
     description: "点一点，认识数量",
     theme: "math",
     icon: "stamp",
-    games: [stampPostOffice, mailSorting],
+    games: [stampPostOffice, mailSorting, parcelTrain, airMail],
   },
 ];
 

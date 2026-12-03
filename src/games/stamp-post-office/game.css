@@ -87,3 +87,14 @@
   from { opacity: 0; transform: translateY(-15px) rotate(-10deg); }
   to { opacity: 1; transform: translateY(0) rotate(0); }
 }
+
+:where(.stamp-post-office) .stamp-delivery { position: relative; display: flow-root; }
+:where(.stamp-post-office) .sent-envelope { border-color: var(--game-accent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(.stamp-post-office) .sent-envelope { animation: envelope-lift 580ms ease-out; }
+}
+@keyframes envelope-lift {
+  40% { transform: translateY(-13px) rotate(-3deg); }
+  72% { transform: translateY(2px) rotate(1deg); }
+}

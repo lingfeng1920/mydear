@@ -1,0 +1,157 @@
+.game.parcel-train {
+  --game-accent: #2c6c54;
+  --game-soft: #e1eddb;
+  --scene-decoration-width: clamp(61px, 10vw, 112px);
+}
+
+.cargo-yard {
+  overflow: hidden;
+  width: min(100%, 660px);
+  margin: 20px auto 0;
+  border: 1px solid #c6ccb2;
+  border-radius: 24px;
+  background: #fffbee;
+  box-shadow: 0 5px 0 #5b65482c;
+}
+
+.yard-view {
+  position: relative;
+  height: clamp(150px, 28vw, 228px);
+  overflow: hidden;
+  border-bottom: 1px solid #d4d8bf;
+  background: radial-gradient(ellipse at 50% 80%, #f3e5c8 0, #e4eddb 77%);
+}
+
+.yard-3d, .yard-flat { position: absolute; inset: 0; }
+.yard-3d { visibility: hidden; pointer-events: none; }
+.cargo-yard[data-renderer="3d"] .yard-3d { visibility: visible; }
+.yard-canvas { display: block; width: 100%; height: 100%; }
+
+.yard-flat {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  column-gap: clamp(9px, 2vw, 20px);
+  padding: 12px clamp(11px, 4vw, 47px) 35px;
+}
+.yard-flat::before, .yard-flat::after {
+  position: absolute;
+  inset: auto 5% 23px;
+  height: 4px;
+  border-radius: 4px;
+  background: #7a776b;
+  content: "";
+}
+.yard-flat::after {
+  inset-block-end: 15px;
+  height: 9px;
+  background: repeating-linear-gradient(90deg, #a9997c 0 8px, transparent 8px 21px);
+}
+.yard-flat-wagon {
+  --rail-wagon: #40745f;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+}
+.yard-flat-wagon[data-wagon="gold"] { --rail-wagon: #a85e34; }
+.yard-flat-wagon::before, .yard-flat-wagon::after {
+  position: absolute;
+  inset: auto auto -9px 10%;
+  width: 17px;
+  height: 17px;
+  border: 4px solid #384840;
+  border-radius: 50%;
+  background: #e5b983;
+  content: "";
+}
+.yard-flat-wagon::after { inset-inline: auto 10%; }
+.yard-flat-bed {
+  display: flex;
+  align-content: end;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  min-height: 65px;
+  padding: 3px clamp(5px, 2vw, 12px) 5px;
+  border: solid var(--rail-wagon);
+  border-width: 0 5px 10px;
+  border-radius: 0 0 11px 11px;
+  background: linear-gradient(transparent 86%, #e6ca9c 86%);
+}
+.yard-parcel {
+  width: clamp(19px, 7vw, 42px);
+  aspect-ratio: 1;
+  border: 1px solid #b58352;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #e8bd80 40%, #ffdea9 40% 60%, #dfab72 60%);
+  box-shadow: inset 0 2px #fff2ce8f, 0 2px 0 #7453332c;
+}
+
+.yard-instructions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.yard-wagon {
+  --wagon-ink: #225f49;
+  --wagon-fill: #d9e9d5;
+  min-width: 0;
+  padding: 12px clamp(6px, 2vw, 18px) 15px;
+  background: #fffef5;
+}
+.yard-wagon[data-wagon="gold"] {
+  --wagon-ink: #844226;
+  --wagon-fill: #f7e3c9;
+  border-left: 1px solid #dfdccd;
+}
+.yard-wagon h2 {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  color: var(--wagon-ink);
+  font-size: clamp(17px, 3.1vw, 20px);
+  line-height: 1.35;
+}
+.yard-wagon h2 > span {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--wagon-ink);
+  transform: rotate(-9deg);
+}
+.yard-count {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 12px;
+  margin-top: 5px;
+  color: #4f5f50;
+  font-size: clamp(13px, 2.65vw, 15px);
+}
+.yard-count strong { color: var(--wagon-ink); font-size: 19px; }
+.yard-wagon > p { margin-top: 8px; color: #586356; font-size: 14px; }
+.yard-wagon > .yard-correction { margin-top: 2px; color: #8a4228; font-weight: 750; }
+.yard-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 8px; }
+.yard-buttons button {
+  min-height: 44px;
+  padding: 4px clamp(6px, 2vw, 15px);
+  border: 1px solid #c8ccbb;
+  border-radius: 11px;
+  color: var(--wagon-ink);
+  background: #f8f7ee;
+  font-size: clamp(14px, 2.5vw, 16px);
+  font-weight: 750;
+}
+.yard-buttons .yard-load { border-color: transparent; background: var(--wagon-fill); }
+.yard-buttons button:not(:disabled):hover { border-color: var(--wagon-ink); }
+.yard-buttons button:disabled { opacity: .48; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .yard-parcel { animation: parcel-arrival 300ms ease-out both; }
+  .cargo-yard[data-departing="true"] .yard-flat-wagon { animation: parcel-departure 620ms ease-in both; }
+}
+
+@keyframes parcel-arrival {
+  from { opacity: 0; transform: translateY(-18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes parcel-departure {
+  to { transform: translateX(72vw); opacity: 0; }
+}

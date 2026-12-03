@@ -85,13 +85,79 @@ h1, h2, p { margin: 0; }
 .sound-switch[aria-pressed="false"] .icon-volume::after { transform: rotate(-38deg); border: 0; height: 2px; width: 16px; background: currentColor; border-radius: 1px; top: 8px; left: 3px; }
 .page { padding-block: 31px 50px; }
 .page.game-page {
+  --scene-art: url("/assets/game-scene/forest-clearing.webp");
+  --scene-wash: #eaf1dd66;
+  --scene-particle: #91a859;
+  position: relative;
+  isolation: isolate;
   width: 100%;
   min-height: calc(100svh - var(--masthead-height) - 1px);
   padding-inline: clamp(12px, 4vw, 32px);
   background:
-    linear-gradient(#eaf1dd66, #e8ecd120 47%, #dee5ca36),
-    url("/assets/game-scene/forest-clearing.webp") 50% 56% / cover no-repeat,
+    linear-gradient(var(--scene-wash), #fffbed70 28%, #fffbed47 67%, #dee5ca36),
+    var(--scene-art) 50% 56% / cover no-repeat,
     #e4ebd6;
+}
+
+.game-page[data-scene="stamp-workshop"] {
+  --scene-art: url("/assets/game-scene/stamp-workshop.webp");
+  --scene-wash: #fff2d28f;
+  --scene-particle: #dfad65;
+}
+.game-page[data-scene="riverside-sorting"] {
+  --scene-art: url("/assets/game-scene/riverside-sorting.webp");
+  --scene-wash: #e5f3eb85;
+  --scene-particle: #77aeb1;
+}
+.game-page[data-scene="gift-orchard"] {
+  --scene-art: url("/assets/game-scene/gift-orchard.webp");
+  --scene-wash: #f9ebf09c;
+  --scene-particle: #d698bf;
+}
+
+.game-page[data-scene="cargo-station"] {
+  --scene-art: url("/assets/game-scene/cargo-station.webp");
+  --scene-wash: #e2eee08f;
+  --scene-particle: #d9ab62;
+}
+
+.scene-atmosphere { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .game-page .scene-atmosphere {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .scene-atmosphere span {
+    position: absolute;
+    top: 28%;
+    left: 9%;
+    width: clamp(12px, 2.2vw, 26px);
+    height: clamp(8px, 1.35vw, 16px);
+    border-radius: 65% 28% 65% 26%;
+    background: var(--scene-particle);
+    box-shadow: inset 0 -2px #ffffff60, 0 0 9px #fff6ddc7;
+    animation: scene-drift 2.6s ease-in-out both;
+  }
+  .scene-atmosphere span:nth-child(2) { top: 19%; left: 85%; animation-delay: 180ms; }
+  .scene-atmosphere span:nth-child(3) { top: 59%; left: 12%; animation-delay: 470ms; }
+  [data-scene="stamp-workshop"] .scene-atmosphere span { border-radius: 50%; }
+  [data-scene="riverside-sorting"] .scene-atmosphere span {
+    border: 2px solid var(--scene-particle);
+    border-radius: 50%;
+    background: transparent;
+  }
+}
+
+@keyframes scene-drift {
+  from { opacity: 0; transform: translate(-18px, -18px) rotate(-26deg) scale(.75); }
+  27% { opacity: .83; }
+  65% { opacity: .8; transform: translate(19px, 15px) rotate(35deg); }
+  to { opacity: 0; transform: translate(49px, 37px) rotate(75deg) scale(.78); }
 }
 
 .hero {

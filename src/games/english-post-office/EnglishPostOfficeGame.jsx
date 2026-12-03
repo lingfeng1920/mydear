@@ -1,23 +1,47 @@
 import { useImperativeHandle } from "react";
 import { assetUrl } from "../../shared/assetUrl.js";
-import { GameButton, GameHeading, ListenButton, PostOfficeLayout } from "../shared/PostOfficeLayout.jsx";
+import { DeliveryFlight, GameButton, GameHeading, ListenButton, PostOfficeLayout } from "../shared/PostOfficeLayout.jsx";
+import { cycleDecks } from "../shared/roundDeck.js";
 import { useGameState } from "../shared/useGameState.js";
 import "./game.css";
 
 const animals = { cat: "小猫", dog: "小狗" };
+const progress = { itemName: "次送信", completionVerb: "完成" };
 const guidedRound = { answer: "cat", options: ["dog", "cat"] };
-const englishRounds = [
-  { answer: "dog", options: ["cat", "dog"] },
-  { answer: "cat", options: ["cat", "dog"] },
-  { answer: "dog", options: ["dog", "cat"] },
+const catFirst = ["cat", "dog"];
+const dogFirst = ["dog", "cat"];
+const decks = [
+  [
+    { answer: "dog", options: catFirst },
+    { answer: "cat", options: catFirst },
+    { answer: "dog", options: dogFirst },
+    { route: catFirst, options: dogFirst },
+  ],
+  [
+    { answer: "cat", options: dogFirst },
+    { answer: "dog", options: catFirst },
+    { answer: "cat", options: catFirst },
+    { route: dogFirst, options: catFirst },
+  ],
+  [
+    { answer: "dog", options: dogFirst },
+    { answer: "cat", options: catFirst },
+    { answer: "cat", options: dogFirst },
+    { route: catFirst, options: catFirst },
+  ],
 ];
+const nextDeck = cycleDecks(decks);
 
 function initialGame() {
-  return { phase: "demo", round: 0, mistakes: 0 };
+  return { phase: "demo", rounds: decks[0], round: 0, step: 0, mistakes: 0, lastAnimal: null };
 }
 
 function englishRound(game) {
-  return game.phase === "guided" || game.phase === "guided-done" ? guidedRound : englishRounds[game.round];
+  return game.phase === "guided" || game.phase === "guided-done" ? guidedRound : game.rounds[game.round];
+}
+
+function expectedAnimal(round, step) {
+  return round.route ? round.route[step] : round.answer;
 }
 
 function retryHint(game, soundEnabled) {
@@ -36,11 +60,15 @@ function EnglishActivity({ game, activeClip, soundEnabled, onAnimal, onGuided, o
   const guided = game.phase === "guided" || game.phase === "guided-done";
   const answered = game.phase === "guided-done" || game.phase === "correct";
   const round = demo ? { options: ["cat", "dog"] } : englishRound(game);
-  const title = demo ? "先认识小动物" : answered ? "送对啦！" : "这封信送给谁？";
+  const answer = expectedAnimal(round, game.step);
+  const title = demo ? "先认识小动物" : answered ? "送对啦！" : round.route ? "按顺序送两封信" : "这封信送给谁？";
   let hint = demo
     ? "点小动物，听听它的英文名字。"
     : answered ? "小动物收到信了！"
       : guided ? "听一听，再点亮起来的小动物。" : "听一听，再点小动物。";
+  if (round.route && !answered) {
+    hint = game.step ? "第一封送到了，接着送第二封。" : "先听两个名字，再按顺序点小动物。";
+  }
 
   const showPictureHint = !soundEnabled && !demo && !answered;
   if (!demo && !answered && game.mistakes) hint = retryHint(game, soundEnabled);
@@ -58,13 +86,20 @@ function EnglishActivity({ game, activeClip, soundEnabled, onAnimal, onGuided, o
       {showPictureHint && (
         <img
           className="animal-picture-hint"
-          src={assetUrl(`${round.answer}.webp`)}
-          alt={`找一样的小动物：${animals[round.answer]}`}
+          src={assetUrl(`${answer}.webp`)}
+          alt={`找一样的小动物：${animals[answer]}`}
         />
+      )}
+      {round.route && (
+        <div className="round-slots" role="img" aria-label={`已送 ${answered ? 2 : game.step} / 2 封信`}>
+          {round.route.map((name, index) => (
+            <span key={name} className={answered || index < game.step ? "filled" : ""} aria-hidden="true">✉</span>
+          ))}
+        </div>
       )}
       <div className="animal-options">
         {round.options.map((animal) => {
-          const isAnswer = animal === round.answer;
+          const isAnswer = animal === answer;
           const highlighted = isAnswer && !answered && (guided || game.mistakes >= 2);
           const style = isAnswer && answered ? "answered"
             : highlighted ? "hint-target" : demo && animal === activeClip ? "demo-listening" : "";
@@ -81,6 +116,7 @@ function EnglishActivity({ game, activeClip, soundEnabled, onAnimal, onGuided, o
             >
               <img className="animal-picture" src={assetUrl(`${animal}.webp`)} alt="" draggable={false} />
               {demo && <span className="animal-word" lang="en">{animal}</span>}
+              {game.lastAnimal === animal && <DeliveryFlight key={game.step} />}
             </button>
           );
         })}
@@ -94,7 +130,7 @@ export default function EnglishPostOfficeGame({
   ref, backHref, navigate, narrator, activeClip, soundEnabled, enableSound, announce,
 }) {
   const [game, update] = useGameState(initialGame);
-  const total = englishRounds.length;
+  const total = game.rounds.length;
   const nextLabel = game.round + 1 === total ? "收工啦" : "下一封信";
 
   function playPrompt(next) {
@@ -106,9 +142,11 @@ export default function EnglishPostOfficeGame({
       narrator.speak(["complete"]);
       return;
     }
-    const { answer } = englishRound(next);
+    const round = englishRound(next);
+    const answer = expectedAnimal(round, next.step);
     if (next.phase === "guided") narrator.speak(["english-intro", answer]);
     else if (next.phase === "guided-done" || next.phase === "correct") narrator.speak([answer, "success"]);
+    else if (round.route && next.step === 0) narrator.speak(["english-route", ...round.route]);
     else narrator.speak([answer]);
   }
 
@@ -125,9 +163,10 @@ export default function EnglishPostOfficeGame({
     playPrompt(next);
   }
 
-  function beginPractice(round) {
-    const next = { ...game, phase: "practice", round, mistakes: 0 };
-    update(next, "page-heading");
+  function beginPractice(round, resetScroll = false) {
+    const rounds = round === 0 ? nextDeck() : game.rounds;
+    const next = { ...game, phase: "practice", rounds, round, step: 0, mistakes: 0, lastAnimal: null };
+    update(next, "page-heading", resetScroll);
     playPrompt(next);
   }
 
@@ -138,10 +177,18 @@ export default function EnglishPostOfficeGame({
     }
     if (game.phase !== "guided" && game.phase !== "practice") return;
 
-    const { answer } = englishRound(game);
+    const round = englishRound(game);
+    const answer = expectedAnimal(round, game.step);
     if (animal === answer) {
+      if (round.route && game.step < round.route.length - 1) {
+        const next = { ...game, step: game.step + 1, mistakes: 0, lastAnimal: animal };
+        update(next, `animal-${animal}`);
+        announce("第一封送到了，接着送第二封。");
+        playPrompt(next);
+        return;
+      }
       const guided = game.phase === "guided";
-      const next = { ...game, phase: guided ? "guided-done" : "correct" };
+      const next = { ...game, phase: guided ? "guided-done" : "correct", lastAnimal: animal };
       update(next, guided ? "practice" : "next");
       announce("送对啦，小动物收到信了！");
       playPrompt(next);
@@ -169,9 +216,7 @@ export default function EnglishPostOfficeGame({
   }
 
   function restart() {
-    const next = initialGame();
-    update(next, "page-heading", true);
-    playPrompt(next);
+    beginPractice(0, true);
   }
 
   return (
@@ -182,6 +227,7 @@ export default function EnglishPostOfficeGame({
       backHref={backHref}
       navigate={navigate}
       onRestart={restart}
+      progress={progress}
     >
       <EnglishActivity
         game={game}
