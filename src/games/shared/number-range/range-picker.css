@@ -1,0 +1,24 @@
+.number-range-picker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 14px auto 0;
+}
+.number-range-picker button {
+  min-width: 65px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid #dfc7a9;
+  border-radius: 999px;
+  color: #713c21;
+  background: #fffaf0;
+  font-size: 17px;
+  font-weight: 800;
+}
+.number-range-picker button:hover { border-color: currentColor; }
+.number-range-picker button[aria-pressed="true"] {
+  border-color: var(--game-accent);
+  color: #fff;
+  background: var(--game-accent);
+}

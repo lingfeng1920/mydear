@@ -2,21 +2,32 @@
   --game-accent: #93451f;
   --game-soft: #faebdc;
 }
+:where(.mail-sorting) .game-heading { text-wrap: balance; }
 :where(.mail-sorting) .sorting-letters {
-  display: flex;
+  --letter-width: clamp(44px, 12vw, 58px);
+  --letter-gap: clamp(5px, 2vw, 12px);
+  --letter-row-height: 65px;
+  display: grid;
+  grid-template-columns: repeat(var(--letter-columns), var(--letter-width));
+  grid-auto-rows: var(--letter-row-height);
   justify-content: center;
-  gap: clamp(8px, 2vw, 14px);
+  column-gap: var(--letter-gap);
   margin: 22px auto 0;
 }
 :where(.mail-sorting) .sorting-letter {
   display: grid;
   justify-items: center;
-  gap: 9px;
+  align-content: start;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
   color: #9a542d;
 }
 :where(.mail-sorting) .sorting-letter .icon {
-  width: clamp(42px, 12vw, 58px);
-  height: clamp(32px, 8vw, 40px);
+  width: 100%;
+  height: 35px;
   border: 2px solid;
   border-radius: 7px;
   background: #fae8c4;
@@ -29,11 +40,28 @@
   top: -20px;
   border-width: 0 2px 2px 0;
 }
-:where(.mail-sorting) .sorting-letter > span {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentColor;
+:where(.mail-sorting) .sorting-letter:not(:disabled, [aria-disabled]):hover .icon {
+  background: #ffefcc;
+}
+:where(.mail-sorting) .sorting-letter.counted .icon {
+  color: #436c46;
+  background: #e9efdb;
+  box-shadow: 0 3px 0 #bdcbaa;
+}
+:where(.mail-sorting) .letter-count {
+  min-width: 23px;
+  height: 21px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: #79431e;
+  background: #fff5db;
+  font-size: 14px;
+  font-weight: 800;
+}
+:where(.mail-sorting) .sorting-letter.counted .letter-count {
+  color: #fff;
+  background: #436c46;
 }
 :where(.mail-sorting) .sorting-bags {
   display: grid;
@@ -77,11 +105,16 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   :where(.mail-sorting) .sorting-letter { animation: sorting-letter-arrive var(--motion-enter) both; }
-  :where(.mail-sorting) .sorting-letter:nth-child(2) { animation-delay: 60ms; }
-  :where(.mail-sorting) .sorting-letter:nth-child(3) { animation-delay: 120ms; }
+  :where(.mail-sorting) .sorting-letter:not(:focus-visible) { animation-delay: calc(32ms * var(--letter-index)); }
+  :where(.mail-sorting) .sorting-letter.counted .letter-count {
+    animation: sorting-count-pop 340ms ease-out both;
+  }
   :where(.mail-sorting) .choice-confirmed .sorting-bag-label {
     animation: post-office-confirm var(--motion-feedback);
   }
+}
+@keyframes sorting-count-pop {
+  40% { transform: translateY(-3px) scale(1.24); }
 }
 @keyframes sorting-letter-arrive {
   from { opacity: 0; transform: translateY(-7px); }
@@ -97,8 +130,15 @@
   color: var(--game-accent);
 }
 :where(.mail-sorting) .bag-letters .icon { background: #fff4dc; }
-:where(.mail-sorting) .sorting-letters.send-left { --sorting-flight-x: clamp(-87px, -10vw, -37px); }
-:where(.mail-sorting) .sorting-letters.send-right { --sorting-flight-x: clamp(37px, 10vw, 87px); }
+:where(.mail-sorting) .bag-letters.five-columns {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 17px));
+  gap: 4px;
+  width: 100%;
+}
+:where(.mail-sorting) .bag-letters.five-columns .icon { width: 100%; min-width: 0; }
+:where(.mail-sorting) .sorting-letters.send-left { --sorting-flight-x: clamp(-84px, -12vw, -65px); }
+:where(.mail-sorting) .sorting-letters.send-right { --sorting-flight-x: clamp(65px, 12vw, 84px); }
 
 @media (prefers-reduced-motion: no-preference) {
   :where(.mail-sorting) .sorting-letters:is(.send-left, .send-right) .sorting-letter {
@@ -108,6 +148,8 @@
     animation-name: sort-into-bag;
     animation-duration: 650ms;
     animation-timing-function: ease-in-out;
+    --flight-x: calc(var(--sorting-flight-x) + ((var(--letter-columns) - 1) / 2 - var(--letter-column)) * (var(--letter-width) + var(--letter-gap)));
+    --flight-y: calc(89px + (var(--letter-rows) - 1 - var(--letter-row)) * var(--letter-row-height));
   }
   :where(.mail-sorting) .choice-confirmed .bag-letters {
     animation: post-office-confirm var(--motion-feedback);
@@ -117,5 +159,5 @@
 @keyframes sort-into-bag {
   from { transform: translate(0); opacity: 1; }
   60% { opacity: 1; }
-  to { transform: translate(var(--sorting-flight-x), 96px) scale(.42) rotate(10deg); opacity: 0; }
+  to { transform: translate(var(--flight-x), var(--flight-y)) scale(.42) rotate(10deg); opacity: 0; }
 }

@@ -20,7 +20,7 @@ export const subjects = [
   {
     id: "data",
     title: "学数学",
-    description: "点一点，认识数量",
+    description: "点一点，认识 1 到 10",
     theme: "math",
     icon: "stamp",
     games: [stampPostOffice, mailSorting, parcelTrain, airMail],

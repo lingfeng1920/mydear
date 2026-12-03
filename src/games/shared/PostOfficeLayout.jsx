@@ -76,7 +76,8 @@ function SceneDecoration({ complete }) {
 }
 
 export function PostOfficeLayout({
-  className, game, total, backHref, navigate, onRestart, progress, completion, onReplay, children,
+  className, game, total, backHref, navigate, onRestart, progress, completion, onReplay,
+  onChooseTopic, chooseTopicLabel = "换个词组", children,
 }) {
   const complete = game.phase === "complete";
 
@@ -94,6 +95,7 @@ export function PostOfficeLayout({
             {onReplay && <ListenButton onClick={onReplay} />}
             <div className="game-controls">
               <GameButton action="restart" onClick={onRestart}>再玩一遍</GameButton>
+              {onChooseTopic && <button type="button" className="secondary-button" onClick={onChooseTopic}>{chooseTopicLabel}</button>}
               <a className="secondary-button" href={backHref} onClick={(event) => navigate(event, backHref)}>返回游戏菜单</a>
             </div>
           </>

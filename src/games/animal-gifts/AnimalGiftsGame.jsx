@@ -1,12 +1,12 @@
 import { useImperativeHandle } from "react";
-import { assetUrl } from "../../shared/assetUrl.js";
 import { DeliveryFlight, GameButton, GameHeading, ListenButton, PostOfficeLayout } from "../shared/PostOfficeLayout.jsx";
 import { cycleDecks } from "../shared/roundDeck.js";
 import { useGameState } from "../shared/useGameState.js";
+import { WordCaption, WordPicture, WordTopics } from "../shared/vocabulary/WordCards.jsx";
+import { giftTopics, topicQuestions, wordLabel, wordPicture } from "../shared/vocabulary/words.js";
 import "./game.css";
 
-const gifts = { apple: "苹果", ball: "球" };
-const demoOptions = ["apple", "ball"];
+const demoOptions = giftTopics[0].words;
 const reversedOptions = ["ball", "apple"];
 
 function giftRound(animal, answer, options, pieces = 1) {
@@ -37,8 +37,13 @@ const nextDeck = cycleDecks(decks);
 const progress = { itemName: "次送礼", icon: "gift", completionVerb: "完成" };
 const completion = { title: "礼物都送到啦！", hint: "谢谢你帮小动物找到礼物。", illustration: "🎁" };
 
-function initialGame() {
-  return { phase: "demo", rounds: decks[0], round: 0, mistakes: 0, packed: 0 };
+function initialGame(topic = giftTopics[0]) {
+  const rounds = topic === giftTopics[0] ? decks[0] : [
+    ...topicQuestions(topic.words).map(({ answer, options }, index) =>
+      giftRound(index % 2 === 0 ? "cat" : "dog", answer, options)),
+    giftRound("dog", topic.words[1], topic.words, 2),
+  ];
+  return { topic, phase: "demo", rounds, round: 0, mistakes: 0, packed: 0, preview: null };
 }
 
 function retryHint(mistakes, soundEnabled) {
@@ -50,8 +55,9 @@ export function playIntro(narrator) {
   narrator.speak(["gift-demo", ...demoOptions]);
 }
 
-function giftUrl(gift) {
-  return assetUrl(`gifts/${gift}.webp`);
+function playTopic(narrator, topic) {
+  if (topic === giftTopics[0]) playIntro(narrator);
+  else narrator.speak(topic.words);
 }
 
 export default function AnimalGiftsGame({
@@ -61,12 +67,14 @@ export default function AnimalGiftsGame({
   const demo = game.phase === "demo";
   const answered = game.phase === "correct";
   const round = game.rounds[game.round];
+  const options = demo ? game.topic.words : round.options;
   const lastRound = game.round === game.rounds.length - 1;
 
   function replay() {
     enableSound();
+    if (game.preview) update({ ...game, preview: null });
     if (game.phase === "complete") narrator.speak(["gift-complete"]);
-    else if (demo) playIntro(narrator);
+    else if (demo) playTopic(narrator, game.topic);
     else if (answered) narrator.speak([round.answer, "success"]);
     else narrator.speak(round.pieces === 2 && !game.packed ? ["gift-double", round.answer] : [round.answer]);
   }
@@ -75,6 +83,7 @@ export default function AnimalGiftsGame({
 
   function chooseGift(gift) {
     if (demo) {
+      update({ ...game, preview: { word: gift, count: (game.preview?.count ?? 0) + 1 } });
       narrator.speak([gift]);
       return;
     }
@@ -100,9 +109,9 @@ export default function AnimalGiftsGame({
   }
 
   function beginRound(index, resetScroll = false) {
-    const rounds = index === 0 ? nextDeck() : game.rounds;
+    const rounds = index === 0 && game.topic === giftTopics[0] ? nextDeck() : game.rounds;
     const { answer, pieces } = rounds[index];
-    update({ phase: "practice", rounds, round: index, mistakes: 0, packed: 0 }, "page-heading", resetScroll);
+    update({ ...game, phase: "practice", rounds, round: index, mistakes: 0, packed: 0, preview: null }, "page-heading", resetScroll);
     if (pieces === 2) narrator.speak(["gift-double", answer]);
     else narrator.speak(index === 0 ? ["gift-question", answer] : [answer]);
   }
@@ -121,7 +130,8 @@ export default function AnimalGiftsGame({
     beginRound(0, true);
   }
 
-  const title = demo ? "先认识两份礼物" : answered ? "送对啦！"
+  const demoTitle = game.topic === giftTopics[0] ? "先认识两份礼物" : "先认识新礼物";
+  const title = demo ? demoTitle : answered ? "送对啦！"
     : round.pieces === 2 ? "装两份一样的礼物" : `${round.animalName}想要什么？`;
   let hint = demo ? "点一下礼物，听听它的英文名字。" : "听一听，再点对应的礼物。";
   if (answered) hint = `${round.animalName}收到礼物啦！`;
@@ -133,14 +143,25 @@ export default function AnimalGiftsGame({
     <PostOfficeLayout
       className="animal-gifts" game={game} total={game.rounds.length} backHref={backHref}
       navigate={navigate} onRestart={restart} progress={progress} completion={completion}
+      onChooseTopic={() => {
+        narrator.stop();
+        update(initialGame(game.topic), "page-heading", true);
+      }}
     >
       <GameHeading title={title} hint={hint} />
+      {demo && (
+        <WordTopics topics={giftTopics} selected={game.topic} onSelect={(topic) => {
+          if (topic === game.topic) return;
+          update(initialGame(topic));
+          playTopic(narrator, topic);
+        }} />
+      )}
       <ListenButton onClick={replay} />
       {!demo && (
         <div className="gift-recipient">
-          <img className={answered ? "recipient-delighted" : ""} src={assetUrl(`${round.animal}.webp`)} alt="" />
+          <img className={answered ? "recipient-delighted" : ""} src={wordPicture(round.animal)} alt="" />
           {!soundEnabled && !answered && (
-            <img className="gift-picture-hint" src={giftUrl(round.answer)} alt={`找一样的礼物：${gifts[round.answer]}`} />
+            <img className="gift-picture-hint" src={wordPicture(round.answer)} alt={`找一样的礼物：${wordLabel(round.answer)}`} />
           )}
         </div>
       )}
@@ -148,31 +169,39 @@ export default function AnimalGiftsGame({
         <div className="round-slots gift-basket" role="img" aria-label={`篮子里有 ${game.packed} / 2 份礼物`}>
           {Array.from({ length: round.pieces }, (_, index) => (
             <span key={index} className={index < game.packed ? "filled" : ""} aria-hidden="true">
-              {index < game.packed && <img src={giftUrl(round.answer)} alt="" />}
+              {index < game.packed && <img src={wordPicture(round.answer)} alt="" />}
             </span>
           ))}
         </div>
       )}
-      <div className="gift-options" role="group" aria-label="选择礼物">
-        {(demo ? demoOptions : round.options).map((gift) => {
+      <div className="gift-options" data-count={options.length} role="group" aria-label="选择礼物">
+        {options.map((gift) => {
           const isAnswer = !demo && gift === round.answer;
           const highlighted = !answered && isAnswer && game.mistakes >= 2;
           const confirmed = answered && isAnswer;
-          const playingDemo = demo && activeClip === gift;
+          const preview = demo && game.preview?.word === gift;
+          const playingDemo = demo && (preview || activeClip === gift);
+          const packed = isAnswer && game.packed > 0;
           return (
             <button
               key={gift}
               type="button"
               id={`gift-${gift}`}
               className={`gift-choice${highlighted ? " hint-target" : ""}${confirmed ? " choice-confirmed" : ""}${playingDemo ? " demo-listening" : ""}`}
-              aria-label={gifts[gift]}
+              aria-label={wordLabel(gift)}
+              aria-description={demo || confirmed ? gift : undefined}
               disabled={answered}
               onClick={() => chooseGift(gift)}
             >
-              <img className="gift-picture" src={giftUrl(gift)} alt="" draggable={false} />
-              {(demo || confirmed) && <span className="gift-word" lang="en">{gift}</span>}
+              <WordPicture
+                key={preview ? game.preview.count : packed ? `packed-${game.packed}` : playingDemo ? "audio" : "still"}
+                word={gift}
+                className="gift-picture"
+                moving={playingDemo || packed}
+              />
+              {(demo || confirmed) && <WordCaption word={gift} />}
               {confirmed && <span className="choice-check" aria-hidden="true">✓</span>}
-              {isAnswer && game.packed > 0 && <DeliveryFlight key={game.packed} src={giftUrl(gift)} />}
+              {packed && <DeliveryFlight key={game.packed} src={wordPicture(gift)} />}
             </button>
           );
         })}

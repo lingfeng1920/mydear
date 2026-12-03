@@ -10,7 +10,8 @@
   min-width: 0;
   min-height: clamp(104px, 24vw, 146px);
   display: grid;
-  place-content: center;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
   justify-items: center;
   gap: 3px;
   padding: 8px;
@@ -26,12 +27,12 @@
 :where(.english-post-office) .animal-choice:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
 :where(.english-post-office) .animal-choice .animal-picture {
   display: block;
-  width: clamp(72px, 19vw, 125px);
+  width: min(100%, 125px);
   height: clamp(64px, 17vw, 98px);
   object-fit: contain;
   user-select: none;
 }
-:where(.english-post-office) .animal-choice .animal-word { color: #3c5240; font-size: 20px; font-weight: 750; line-height: 1.22; }
+:where(.english-post-office) .word-caption { color: #3c5240; }
 :where(.english-post-office) .animal-choice.hint-target, :where(.english-post-office) .animal-choice.answered {
   border-color: #4e8866;
   background: #e4f0d9;
@@ -55,13 +56,6 @@
 :where(.english-post-office) .animal-choice.demo-listening {
   border-color: #729b76;
   box-shadow: 0 4px 0 #a7c4a3;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :where(.english-post-office) .animal-choice.answered .animal-picture,
-  :where(.english-post-office) .animal-choice.demo-listening .animal-picture {
-    animation: post-office-confirm var(--motion-feedback);
-  }
 }
 
 :where(.english-post-office) .animal-picture-hint {

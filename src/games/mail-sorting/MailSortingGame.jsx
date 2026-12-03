@@ -1,6 +1,8 @@
 import { useImperativeHandle } from "react";
 import { Icon } from "../../shared/ui/components.jsx";
 import { GameButton, GameHeading, ListenButton, PostOfficeLayout } from "../shared/PostOfficeLayout.jsx";
+import { RangePicker } from "../shared/number-range/RangePicker.jsx";
+import { numberClips, numberRanges, numbersInRange } from "../shared/number-range/numbers.js";
 import { cycleDecks } from "../shared/roundDeck.js";
 import { useGameState } from "../shared/useGameState.js";
 import "./game.css";
@@ -27,11 +29,25 @@ const decks = [
   ],
 ];
 const nextDeck = cycleDecks(decks);
+const beginnerRange = numberRanges[0];
 const progress = { itemName: "组信", completionVerb: "分完" };
 const completion = { title: "信都分好啦！", hint: "每封信都进了合适的邮袋。" };
 
-function initialGame() {
-  return { phase: "demo", rounds: decks[0], round: 0, mistakes: 0 };
+function roundsForRange(range) {
+  if (range === beginnerRange) return decks[0];
+  return [
+    ...numbersInRange(range).map((answer, index) => {
+      const neighbor = answer === range.max ? answer - 1 : answer + 1;
+      return { answer, options: index % 2 === 0 ? [neighbor, answer] : [answer, neighbor] };
+    }),
+    { answer: range.max, options: [range.min, range.max], compare: "more" },
+    { answer: range.max - 1, options: [range.max - 1, range.max], compare: "fewer" },
+  ];
+}
+
+function initialGame(range = beginnerRange) {
+  const rounds = roundsForRange(range);
+  return { range, phase: "demo", rounds, round: 0, mistakes: 0, counted: [] };
 }
 
 function questionClip(round) {
@@ -63,24 +79,32 @@ export default function MailSortingGame({ ref, backHref, navigate, narrator, ena
 
   useImperativeHandle(ref, () => ({ replay }));
 
+  function countLetter(index) {
+    if (answered || game.phase === "complete" || round.compare || game.counted.includes(index)) return;
+    const counted = [...game.counted, index];
+    update({ ...game, counted });
+    announce(`数到第 ${counted.length} 封信。`);
+    narrator.count(numberClips[counted.length]);
+  }
+
   function chooseBag(number) {
     if (answered || game.phase === "complete") return;
     if (number === round.answer) {
       update({ ...game, phase: demo ? "demo-done" : "correct" }, demo ? "practice" : "next");
       announce(`选对啦！${successHint}`);
-      narrator.speak(["success"]);
+      narrator.afterCount(["success"]);
       return;
     }
     const mistakes = game.mistakes + 1;
     const assisted = demo || mistakes >= 2;
     update({ ...game, mistakes }, `bag-${number}`);
     announce(assisted ? "试试亮起来的邮袋。" : retryHint);
-    narrator.speak([assisted ? "sort-hint" : questionClip(round)]);
+    narrator.afterCount([assisted ? "sort-hint" : questionClip(round)]);
   }
 
   function beginRound(index, resetScroll = false) {
-    const rounds = index === 0 ? nextDeck() : game.rounds;
-    update({ phase: "practice", rounds, round: index, mistakes: 0 }, "page-heading", resetScroll);
+    const rounds = index === 0 && game.range === beginnerRange ? nextDeck() : game.rounds;
+    update({ ...game, phase: "practice", rounds, round: index, mistakes: 0, counted: [] }, "page-heading", resetScroll);
     narrator.speak([questionClip(rounds[index])]);
   }
 
@@ -100,7 +124,7 @@ export default function MailSortingGame({ ref, backHref, navigate, narrator, ena
 
   const title = answered ? "分对啦！" : demo ? "先来分一次信"
     : round.compare ? `哪袋里的信更${comparison}？` : "这些信进哪个邮袋？";
-  let hint = round.compare ? "数一数两袋的信，再点一个邮袋。" : "数一数有几封信，再点相同数字的邮袋。";
+  let hint = round.compare ? "数一数两袋的信，再点一个邮袋。" : "点信逐封数一数，再选同号邮袋。";
   if (answered) hint = successHint;
   else if (game.mistakes && (demo || game.mistakes >= 2)) hint = "试试亮起来的邮袋。";
   else if (game.mistakes) hint = retryHint;
@@ -109,19 +133,47 @@ export default function MailSortingGame({ ref, backHref, navigate, narrator, ena
     <PostOfficeLayout
       className="mail-sorting" game={game} total={game.rounds.length} backHref={backHref}
       navigate={navigate} onRestart={restart} progress={progress} completion={completion}
+      chooseTopicLabel="换个数字范围"
+      onChooseTopic={() => {
+        narrator.stop();
+        update(initialGame(game.range), "page-heading", true);
+      }}
     >
       <GameHeading title={title} hint={hint} />
+      {demo && (
+        <RangePicker range={game.range} onSelect={(range) => {
+          if (range === game.range) return;
+          update({ ...game, range, rounds: roundsForRange(range) });
+        }} />
+      )}
       <ListenButton onClick={replay} />
       {!round.compare && (
         <div
           key={demo ? "demo" : game.round}
           className={`sorting-letters${answered ? round.options[0] === round.answer ? " send-left" : " send-right" : ""}`}
-          role="img"
+          role="group"
           aria-label={`${round.answer} 封信`}
+          style={{ "--letter-columns": Math.min(round.answer, 5), "--letter-rows": Math.ceil(round.answer / 5) }}
         >
-          {Array.from({ length: round.answer }, (_, index) => (
-            <span key={index} className="sorting-letter" aria-hidden="true"><Icon name="letter" /><span /></span>
-          ))}
+          {Array.from({ length: round.answer }, (_, index) => {
+            const count = game.counted.indexOf(index) + 1;
+            return (
+              <button
+                key={index}
+                type="button"
+                id={`count-letter-${index + 1}`}
+                className={`sorting-letter${count ? " counted" : ""}`}
+                style={{ "--letter-index": index, "--letter-column": index % 5, "--letter-row": Math.floor(index / 5) }}
+                aria-label={count ? `已数到第 ${count} 封信` : `点数位置 ${index + 1} 的信`}
+                aria-disabled={count ? true : undefined}
+                disabled={answered}
+                onClick={() => countLetter(index)}
+              >
+                <Icon name="letter" />
+                <span className="letter-count" aria-hidden="true">{count || "·"}</span>
+              </button>
+            );
+          })}
         </div>
       )}
       <div className={`sorting-bags${round.compare ? " compare-bags" : ""}`} role="group" aria-label="选择邮袋">
@@ -140,7 +192,7 @@ export default function MailSortingGame({ ref, backHref, navigate, narrator, ena
               onClick={() => chooseBag(number)}
             >
               {round.compare ? (
-                <span className="bag-letters" aria-hidden="true">
+                <span className={`bag-letters${game.range !== beginnerRange ? " five-columns" : ""}`} aria-hidden="true">
                   {Array.from({ length: number }, (_, index) => <Icon key={index} name="letter" />)}
                 </span>
               ) : <span className="sorting-bag-label" aria-hidden="true">{number}</span>}

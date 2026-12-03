@@ -1,15 +1,38 @@
 .game.stamp-post-office { --game-accent: #9c491f; --game-soft: #faebdc; }
 
+:where(.stamp-post-office) .stamp-counter {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  color: #713c21;
+}
+:where(.stamp-post-office) .stamp-counter > span {
+  padding: 3px 11px;
+  background: #fffaf0;
+  border-radius: 999px;
+  font-weight: 650;
+}
 :where(.stamp-post-office) .count-target {
-  min-height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
-  margin-top: 9px;
   color: #8e4527;
 }
-:where(.stamp-post-office) .count-dot { width: 12px; height: 12px; border-radius: 50%; background: currentColor; }
+:where(.stamp-post-office) .count-target.five-columns {
+  display: grid;
+  grid-template-columns: repeat(5, 12px);
+  gap: 5px 9px;
+}
+:where(.stamp-post-office) .count-dot {
+  width: 12px;
+  height: 12px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: #fff4dc;
+}
+:where(.stamp-post-office) .count-dot.filled { background: currentColor; }
 :where(.stamp-post-office) .envelope {
   position: relative;
   z-index: 0;
@@ -68,6 +91,12 @@
   margin: 13px auto 0;
 }
 :where(.stamp-post-office) .stamp-tray.two-slots { grid-template-columns: repeat(2, minmax(48px, 68px)); }
+:where(.stamp-post-office) :is(.envelope, .stamp-tray).five-columns {
+  grid-template-columns: repeat(5, minmax(0, 56px));
+  gap: clamp(5px, 1.3vw, 10px);
+}
+:where(.stamp-post-office) .envelope.five-columns { max-width: 352px; padding: 12px 9px; }
+:where(.stamp-post-office) .five-columns :is(.slot, .stamp) { min-height: 47px; }
 :where(.stamp-post-office) .stamp {
   border: 2px dashed #e1d7bd;
   background: #fcf9ee;
@@ -81,7 +110,11 @@
 :where(.stamp-post-office) .slot.hint-target, :where(.stamp-post-office) .stamp.hint-target { outline: 3px solid #9c491f; outline-offset: 3px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  :where(.stamp-post-office) .slot.filled .postmark { animation: stamp-lands var(--motion-enter) both; }
+  :where(.stamp-post-office) .slot[data-added] .postmark { animation: stamp-lands var(--motion-enter) both; }
+  :where(.stamp-post-office) .count-dot[data-added] { animation: stamp-count-pop 280ms ease-out; }
+}
+@keyframes stamp-count-pop {
+  42% { transform: scale(1.45); }
 }
 @keyframes stamp-lands {
   from { opacity: 0; transform: translateY(-15px) rotate(-10deg); }

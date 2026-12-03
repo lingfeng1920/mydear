@@ -35,6 +35,7 @@
 :where(.animal-gifts) .gift-choice {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   align-content: center;
   gap: 2px;
@@ -69,10 +70,7 @@
   object-fit: contain;
   user-select: none;
 }
-:where(.animal-gifts) .gift-word { font-size: 20px; font-weight: 750; line-height: 1.25; }
 @media (prefers-reduced-motion: no-preference) {
-  :where(.animal-gifts) .choice-confirmed .gift-picture,
-  :where(.animal-gifts) .demo-listening .gift-picture,
   :where(.animal-gifts) .recipient-delighted {
     animation: post-office-confirm var(--motion-feedback);
   }

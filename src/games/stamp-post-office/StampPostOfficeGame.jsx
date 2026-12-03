@@ -1,5 +1,7 @@
 import { useImperativeHandle } from "react";
 import { DeliveryFlight, GameButton, GameHeading, ListenButton, PostOfficeLayout } from "../shared/PostOfficeLayout.jsx";
+import { RangePicker } from "../shared/number-range/RangePicker.jsx";
+import { numberClips, numberRanges, numbersInRange } from "../shared/number-range/numbers.js";
 import { cycleDecks } from "../shared/roundDeck.js";
 import { useGameState } from "../shared/useGameState.js";
 import "./game.css";
@@ -10,11 +12,19 @@ const decks = [
   [{ target: 3 }, { target: 1 }, { target: 2 }, { target: 1, preset: [0, 2] }],
 ];
 const nextDeck = cycleDecks(decks);
-const counts = ["math-zero", "one", "two", "three"];
-const stampIds = [0, 1, 2];
+const beginnerRange = numberRanges[0];
 
-function initialGame() {
-  return { phase: "demo", rounds: decks[0], round: 0, mistakes: 0, feedback: "", placed: [0] };
+function roundsForRange(range) {
+  if (range === beginnerRange) return decks[0];
+  return [
+    ...numbersInRange(range).map((number) => ({ target: number })),
+    { target: range.max - 2, preset: Array.from({ length: range.max }, (_, index) => index) },
+  ];
+}
+
+function initialGame(range = beginnerRange) {
+  const rounds = roundsForRange(range);
+  return { range, phase: "demo", rounds, round: 0, mistakes: 0, feedback: "", placed: [0], addedStamp: null };
 }
 
 function mathTarget(game) {
@@ -25,11 +35,13 @@ export function playIntro(narrator) {
   narrator.speak(["math-intro", "one", "math-you-try"]);
 }
 
-function MathActivity({ game, onAddStamp, onRemoveStamp, onCheck, onPractice, onNext, onReplay, nextLabel }) {
+function MathActivity({ game, onAddStamp, onRemoveStamp, onCheck, onPractice, onNext, onReplay, onRange, nextLabel }) {
   const demo = game.phase === "demo" || game.phase === "demo-done";
   const answered = game.phase === "correct" || game.phase === "demo-done";
   const target = mathTarget(game);
-  const visibleStamps = demo ? stampIds.slice(0, 2) : stampIds;
+  const capacity = demo ? 2 : game.range.max;
+  const visibleStamps = Array.from({ length: capacity }, (_, index) => index);
+  const large = !demo && game.range !== beginnerRange;
   const count = game.placed.length;
   const shouldHighlight = game.mistakes >= 2 && !answered && count !== target;
   const helpAdd = shouldHighlight && count < target;
@@ -39,7 +51,8 @@ function MathActivity({ game, onAddStamp, onRemoveStamp, onCheck, onPractice, on
   const hint = demo
     ? answered ? "一共两张邮票。" : "小邮差贴了一张。轮到你，点一张邮票。"
     : answered ? `一共 ${target} 张，信寄出去啦！`
-      : adjust ? `只留下 ${target} 张。点贴好的邮票可以取回。` : "点邮票贴上去。贴好了，点寄出。";
+      : adjust ? `只留下 ${target} 张。点贴好的邮票可以取回。`
+        : large ? "点邮票贴上，点已贴的邮票取回。" : "点邮票贴上去。贴好了，点寄出。";
   const title = demo ? answered ? "一起数完啦！" : "跟着贴邮票"
     : answered ? "贴对啦！" : adjust ? "取回多余的邮票" : `请贴 ${target} 张邮票`;
 
@@ -51,24 +64,35 @@ function MathActivity({ game, onAddStamp, onRemoveStamp, onCheck, onPractice, on
   return (
     <>
       <GameHeading title={title} hint={game.feedback || hint} />
+      {demo && <RangePicker range={game.range} onSelect={onRange} />}
       {!demo && !answered && (
-        <div className="count-target" aria-hidden="true">
-          {Array.from({ length: target }, (_, index) => <span key={index} className="count-dot" />)}
+        <div className="stamp-counter">
+          <span>已贴 <strong>{count}</strong> / 目标 {target}</span>
+          <div className={`count-target${large ? " five-columns" : ""}`} aria-hidden="true">
+            {Array.from({ length: target }, (_, index) => (
+              <span
+                key={index}
+                className={`count-dot${index < count ? " filled" : ""}`}
+                data-added={game.addedStamp !== null && index === count - 1 ? true : undefined}
+              />
+            ))}
+          </div>
         </div>
       )}
       <ListenButton onClick={onReplay} />
       <div className="stamp-delivery">
-        <div className={`envelope${demo ? " two-slots" : ""}${game.phase === "correct" ? " sent-envelope" : ""}`} role="group" aria-label={`信封，已贴 ${count} 张邮票`}>
+        <div className={`envelope${demo ? " two-slots" : ""}${large ? " five-columns" : ""}${game.phase === "correct" ? " sent-envelope" : ""}`} role="group" aria-label={`信封，已贴 ${count} 张邮票`}>
           {visibleStamps.map((position) => {
             const id = game.placed[position];
-            if (id === undefined) return <div key={position} className="slot" aria-hidden="true" />;
+            if (id === undefined) return <div key={`empty-${position}`} className="slot" aria-hidden="true" />;
             const highlighted = helpRemove && position === count - 1 ? " hint-target" : "";
             return (
               <button
                 type="button"
-                key={position}
+                key={id}
                 id={`slot-${id}`}
                 className={`slot filled${highlighted}`}
+                data-added={id === game.addedStamp ? true : undefined}
                 aria-label={`第 ${position + 1} 张邮票，点一下取回`}
                 disabled={demo || answered}
                 onClick={() => onRemoveStamp(id)}
@@ -81,7 +105,7 @@ function MathActivity({ game, onAddStamp, onRemoveStamp, onCheck, onPractice, on
         </div>
         {game.phase === "correct" && <DeliveryFlight />}
       </div>
-      <div className={`stamp-tray${demo ? " two-slots" : ""}`} role="group" aria-label="邮票盒">
+      <div className={`stamp-tray${demo ? " two-slots" : ""}${large ? " five-columns" : ""}`} role="group" aria-label="邮票盒">
         {visibleStamps.map((id) => {
           const used = game.placed.includes(id);
           const highlight = (game.phase === "demo" || helpAdd) && nextStamp === id ? " hint-target" : "";
@@ -146,8 +170,11 @@ export default function StampPostOfficeGame({
   useImperativeHandle(ref, () => ({ replay }));
 
   function beginPractice(round, resetScroll = false) {
-    const rounds = round === 0 ? nextDeck() : game.rounds;
-    const next = { ...game, phase: "practice", rounds, round, mistakes: 0, feedback: "", placed: rounds[round].preset ?? [] };
+    const rounds = round === 0 && game.range === beginnerRange ? nextDeck() : game.rounds;
+    const next = {
+      ...game, phase: "practice", rounds, round, mistakes: 0, feedback: "",
+      placed: rounds[round].preset ?? [], addedStamp: null,
+    };
     update(next, "page-heading", resetScroll);
     playPrompt(next);
   }
@@ -157,7 +184,7 @@ export default function StampPostOfficeGame({
     if (game.placed.includes(id)) return;
     const placed = [...game.placed, id];
     const count = placed.length;
-    const next = { ...game, placed, feedback: "" };
+    const next = { ...game, placed, feedback: "", addedStamp: id };
 
     if (game.phase === "demo") {
       next.phase = "demo-done";
@@ -167,18 +194,19 @@ export default function StampPostOfficeGame({
       return;
     }
 
-    const nextStamp = stampIds.find((stamp) => !placed.includes(stamp));
+    const nextStamp = Array.from({ length: game.range.max }, (_, index) => index)
+      .find((stamp) => !placed.includes(stamp));
     update(next, count === mathTarget(game) || nextStamp === undefined ? "check-stamps" : `stamp-${nextStamp}`);
     announce(`已贴 ${count} 张邮票。`);
-    narrator.count(counts[count]);
+    narrator.count(numberClips[count]);
   }
 
   function removeStamp(id) {
     if (game.phase !== "practice" || !game.placed.includes(id)) return;
     const placed = game.placed.filter((stamp) => stamp !== id);
-    update({ ...game, placed, feedback: "" }, `stamp-${id}`);
+    update({ ...game, placed, feedback: "", addedStamp: null }, `stamp-${id}`);
     announce(`已贴 ${placed.length} 张邮票。`);
-    narrator.count(counts[placed.length]);
+    narrator.count(numberClips[placed.length]);
   }
 
   function checkStamps() {
@@ -226,6 +254,11 @@ export default function StampPostOfficeGame({
       backHref={backHref}
       navigate={navigate}
       onRestart={restart}
+      chooseTopicLabel="换个数字范围"
+      onChooseTopic={() => {
+        narrator.stop();
+        update(initialGame(game.range), "page-heading", true);
+      }}
     >
       <MathActivity
         game={game}
@@ -235,6 +268,10 @@ export default function StampPostOfficeGame({
         onPractice={() => beginPractice(0)}
         onNext={nextRound}
         onReplay={replay}
+        onRange={(range) => {
+          if (range === game.range) return;
+          update({ ...game, range, rounds: roundsForRange(range) });
+        }}
         nextLabel={nextLabel}
       />
     </PostOfficeLayout>

@@ -150,7 +150,7 @@ test("按数字分信支持窄屏上的分拣、比较多少及答错提示", as
   await enterGame(page, "学数学", "mail-sorting");
   await expectClip(page, "playing:sort-demo.wav");
   await expect(heading(page, "先来分一次信")).toBeFocused();
-  await expect(page.getByRole("img", { name: "2 封信" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "2 封信", exact: true })).toBeVisible();
   await expect(page.locator("#bag-2")).toHaveClass(/hint-target/);
   await page.locator("#bag-2").press("Enter");
   await expect(page.locator("#practice")).toBeFocused();
@@ -227,6 +227,83 @@ test("送礼物支持离线发音、静音看图和重听恢复", async ({ page,
   await expect(heading(page, "礼物都送到啦！")).toBeFocused();
   await restartAndReturn(page, "小狗想要什么？", "animal-gifts");
 });
+
+for (const { game, topic, words, motion } of [
+  { game: "post-office", topic: "森林动物", words: ["rabbit", "fox", "bear", "squirrel"], motion: "word-hop" },
+  { game: "post-office", topic: "池塘朋友", words: ["duck", "frog", "fish", "turtle"], motion: "word-sail" },
+  { game: "animal-gifts", topic: "水果篮", words: ["banana", "orange", "strawberry", "watermelon"], motion: "word-rock" },
+  { game: "animal-gifts", topic: "玩具箱", words: ["kite", "train", "drum", "boat"], motion: "word-fly" },
+]) {
+  test(`扩展词组「${topic}」支持离线看图、发音和完整练习`, async ({ page, context }) => {
+    await observePlayback(page);
+    await context.setOffline(true);
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.goto(`${offlinePage}#/english/${game}`);
+    const isMail = game === "post-office";
+    const choice = (word) => page.locator(`#${isMail ? "animal" : "gift"}-${word}`);
+    const sound = page.getByRole("button", { name: "声音", exact: true });
+    const topicButton = page.getByRole("button", { name: topic, exact: true });
+    await topicButton.press("Enter");
+    await expect(topicButton).toHaveAttribute("aria-pressed", "true");
+    const pictures = page.locator(".word-art img");
+    await expect(pictures).toHaveCount(4);
+    await pictures.evaluateAll((images) => Promise.all(images.map((image) => image.decode())));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+
+    for (const word of words) {
+      await expect(choice(word).locator('[lang="en"]')).toHaveText(word);
+      await page.evaluate(() => { window.playback = []; });
+      await choice(word).press("Enter");
+      await expectClip(page, `playing:${word}.wav`);
+      await expect(choice(word).locator("img")).toHaveCSS("animation-name", /^word-/);
+    }
+    await sound.press("Enter");
+    await choice(words[0]).press("Enter");
+    const animatedPicture = choice(words[0]).locator("img");
+    await expect(animatedPicture).toHaveCSS("animation-name", motion);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(animatedPicture).toHaveCSS("animation-name", "none");
+
+    if (isMail) {
+      await page.locator("#english-guided").press("Enter");
+      await choice(words[0]).press("Enter");
+    }
+    await page.locator("#practice").press("Enter");
+    for (const word of words) {
+      await expect(page.locator(".word-art")).toHaveCount(3);
+      await expect(page.locator('img[alt^="找一样"]')).toHaveAttribute("src", new RegExp(`${word}\\.webp$`));
+      await choice(word).press("Enter");
+      await expect(choice(word).locator('[lang="en"]')).toHaveText(word);
+      await clickNext(page);
+    }
+
+    await choice(words[1]).press("Enter");
+    await expect(page.locator("#next")).toHaveCount(0);
+    await choice(isMail ? words[3] : words[1]).press("Enter");
+    await clickNext(page);
+    await expect(heading(page, isMail ? "信都寄出去啦！" : "礼物都送到啦！")).toBeFocused();
+
+    await page.getByRole("button", { name: "再玩一遍" }).press("Enter");
+    await expect(page.locator('img[alt^="找一样"]')).toHaveAttribute("src", new RegExp(`${words[0]}\\.webp$`));
+    for (const word of words) {
+      await choice(word).press("Enter");
+      await clickNext(page);
+    }
+    await sound.press("Enter");
+    await choice(words[1]).press("Enter");
+    await choice(isMail ? words[3] : words[1]).press("Enter");
+    await clickNext(page);
+    const completionClip = isMail ? "complete.wav" : "gift-complete.wav";
+    await expectClip(page, `playing:${completionClip}`);
+    await page.getByRole("button", { name: "换个词组" }).press("Enter");
+    await expectClip(page, `paused:${completionClip}`);
+    await expect(topicButton).toHaveAttribute("aria-pressed", "true");
+    const beginner = page.getByRole("button", { name: isMail ? "小宠物" : "入门礼物", exact: true });
+    await beginner.press("Enter");
+    await expect(beginner).toHaveAttribute("aria-pressed", "true");
+    await expect(pictures).toHaveCount(2);
+  });
+}
 
 test("四个直接链接均可离线加载，切换游戏会停止上一个语音", async ({ page, context }) => {
   await observePlayback(page);
@@ -343,7 +420,7 @@ test("游戏背景和短 GIF 支持离线加载、通关切换和减少动态效
   await page.locator("#restart").press("Enter");
   await expectDecoration("airmail.gif");
   expect(await currentSource()).not.toBe(entry);
-  await expect(page.getByRole("img", { name: "2 封信", exact: true })).toBeVisible();
+  await expect(page.getByRole("group", { name: "2 封信", exact: true })).toBeVisible();
   await finishSorting([2, 1, 3], 2);
   await expectDecoration("delivery-celebration.gif");
   expect(await currentSource()).not.toBe(celebration);
@@ -365,7 +442,7 @@ test("四关离开之后再进会换下一套题", async ({ page, context }) => 
     { route: "/data/post-office", id: "post-office", demo: ["#stamp-1"],
       first: "请贴 1 张邮票", second: "请贴 2 张邮票", role: "heading" },
     { route: "/data/mail-sorting", id: "mail-sorting", demo: ["#bag-2"],
-      first: "1 封信", second: "2 封信", role: "img" },
+      first: "1 封信", second: "2 封信", role: "group" },
     { route: "/english/animal-gifts", id: "animal-gifts", demo: [],
       first: "小猫想要什么？", second: "小狗想要什么？", role: "heading" },
   ];
