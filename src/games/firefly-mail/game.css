@@ -1,0 +1,451 @@
+.page.game-page[data-scene="firefly-trail"] {
+  --firefly-landscape: url("/assets/game-scene/firefly-trail.webp");
+  background:
+    linear-gradient(180deg, #0e2637ad, #0b1b2c99 48%, #0c1c2985),
+    var(--firefly-landscape) center 64% / cover no-repeat,
+    #122632;
+  color: #fff4d8;
+}
+
+[data-scene="firefly-trail"] .scene-atmosphere { display: none; }
+
+.firefly-game {
+  --night: #172b36;
+  --night-light: #233e49;
+  --night-border: #819fa35c;
+  --cream: #fff4d8;
+  --soft: #d3e3dc;
+  --gold: #ffdc90;
+  --mint: #baefc0;
+  width: min(820px, 100%);
+  margin-inline: auto;
+}
+
+.firefly-game :is(button, a):focus-visible { outline-color: var(--gold); }
+.firefly-game :is(h1, h2):focus { outline: none; }
+.firefly-game .back-button:hover { background: #fff4d81a; }
+
+.firefly-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 12px;
+  margin-bottom: 12px;
+}
+
+.firefly-intro {
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(234px, 39vw, 354px);
+  padding: clamp(18px, 4vw, 34px);
+  background:
+    linear-gradient(17deg, #081923e8 5%, #0c223271 35%, transparent 66%),
+    var(--firefly-landscape) center 68% / cover no-repeat,
+    #233e49;
+  border: 1px solid var(--night-border);
+  border-radius: 24px;
+}
+
+.firefly-game h1 {
+  color: var(--cream);
+  font: 850 clamp(29px, 6vw, 48px)/1.12 var(--serif);
+}
+
+.firefly-intro p { margin-top: 8px; color: var(--soft); font-weight: 640; }
+
+.firefly-intro,
+.firefly-trail-picture {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.firefly-meadow {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.firefly-meadow span {
+  position: absolute;
+  top: var(--light-y);
+  left: var(--light-x);
+  width: 5px;
+  height: 5px;
+}
+
+.firefly-meadow span::before {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #fbffc3;
+  box-shadow: 0 0 6px 2px #dcfd8ec9, 0 0 17px 5px #a7eb687a;
+  opacity: .52;
+  content: "";
+}
+
+.firefly-meadow span:nth-child(3n)::before {
+  background: #fff4b5;
+  box-shadow: 0 0 7px 2px #ffe384cf, 0 0 18px 5px #f8c46c91;
+}
+
+.firefly-trail-picture .firefly-meadow span:nth-child(even) { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .firefly-meadow span {
+    animation: firefly-meadow-flight var(--flight-time) var(--flight-delay) ease-in-out infinite;
+  }
+  .firefly-meadow span::before {
+    animation: firefly-meadow-glimmer 5.6s var(--glow-delay) ease-in-out infinite;
+  }
+}
+
+@keyframes firefly-meadow-flight {
+  28% { transform: translate(var(--drift-x), var(--drift-y)); }
+  59% { transform: translate(calc(var(--drift-x) * -.55), calc(var(--drift-y) * .38)); }
+  82% { transform: translate(calc(var(--drift-x) * .25), calc(var(--drift-y) * .65)); }
+}
+
+@keyframes firefly-meadow-glimmer {
+  0%, 12%, 100% { opacity: .13; transform: scale(.65); }
+  40% { opacity: 1; transform: scale(1.18); }
+  65% { opacity: .47; transform: scale(.91); }
+}
+
+.firefly-route-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 15px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.firefly-route-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 78px;
+  padding: 12px;
+  text-align: left;
+  color: var(--cream);
+  border: 1px solid var(--night-border);
+  border-radius: 16px;
+  background: var(--night-light);
+}
+
+.firefly-route-card:enabled { border-color: #efc77e8a; }
+.firefly-route-card:enabled:hover { background: #354c4d; }
+.firefly-route-card:disabled { color: #c4d3d0; background: #1b303d; }
+.firefly-route-symbol { flex: none; font-size: 25px; }
+.firefly-route-info { flex: 1; }
+.firefly-route-info strong, .firefly-route-info span { display: block; }
+.firefly-route-info strong { font-size: 18px; }
+.firefly-route-info span, .firefly-route-status { color: var(--soft); font-size: 13px; }
+.firefly-route-status { flex: none; font-weight: 750; }
+.firefly-route-card:enabled .firefly-route-status { color: var(--gold); }
+
+.firefly-panel {
+  border: 1px solid var(--night-border);
+  border-radius: 24px;
+  background: var(--night);
+  overflow: hidden;
+  box-shadow: 0 18px 42px #09141e54;
+}
+
+.firefly-trail-picture {
+  display: grid;
+  align-content: space-between;
+  min-height: 165px;
+  padding: 14px clamp(12px, 4vw, 28px) 9px;
+  background-position: center 53%;
+  background-size: cover;
+  box-shadow: inset 0 -110px 65px -30px #0b1d2b;
+}
+
+.firefly-trail-picture h1 {
+  width: fit-content;
+  padding: 6px 13px 9px;
+  background: #11242ded;
+  border-radius: 12px;
+  font-size: clamp(26px, 5vw, 39px);
+}
+
+.firefly-route-lights { position: relative; padding-top: 23px; }
+
+.firefly-route-lights ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 0 0 7%;
+  padding: 0;
+  list-style: none;
+}
+
+.firefly-route-lights ol::before {
+  position: absolute;
+  top: 9px;
+  right: 15%;
+  left: 0;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, #f9e8b78a 0 7px, transparent 7px 13px);
+  content: "";
+}
+
+.firefly-route-lights li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  color: #ffefd0;
+  font-size: 13px;
+  font-weight: 750;
+  text-align: center;
+  text-shadow: 0 1px 4px #08151c;
+}
+
+.firefly-waypoint {
+  display: block;
+  width: 16px;
+  height: 20px;
+  border: 2px solid #c2d1c9;
+  border-radius: 7px 7px 4px 4px;
+  background: #223941;
+}
+
+[aria-current="step"] .firefly-waypoint { border-color: var(--gold); }
+.is-lit > .firefly-waypoint {
+  border-color: #ffe99e;
+  background: #ffda75;
+  box-shadow: 0 0 9px 3px #ffc663a6, 0 0 24px 6px #ffd8807a;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .firefly-route-lights .is-lit:not(:has(+ .is-lit)) > .firefly-waypoint::before {
+    position: absolute;
+    top: 0;
+    left: calc(50% - 8px);
+    width: 16px;
+    height: 20px;
+    border: 1px solid #ffe99e;
+    border-radius: 7px;
+    pointer-events: none;
+    content: "";
+    animation: firefly-waypoint-light .86s ease-out both;
+  }
+}
+
+@keyframes firefly-waypoint-light {
+  from { opacity: .9; transform: scale(.85); }
+  to { opacity: 0; transform: scale(2.25); }
+}
+
+.firefly-fox {
+  position: absolute;
+  z-index: 1;
+  top: -11px;
+  left: var(--firefly-position);
+  transform: translateX(-50%);
+  font-size: 27px;
+  transition: left .65s ease-in-out;
+}
+
+.firefly-play { padding: clamp(10px, 2.7vw, 23px); }
+.firefly-task { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 11px; }
+.firefly-task p { font-size: clamp(16px, 3vw, 20px); font-weight: 750; }
+.firefly-task .listen-row { flex: none; margin: 0; }
+.firefly-quantity { white-space: nowrap; }
+
+.firefly-task .listen-row .replay-button, .firefly-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 4px 11px;
+  color: var(--cream);
+  border: 1px solid var(--night-border);
+  border-radius: 10px;
+  background: var(--night-light);
+  font-weight: 700;
+}
+
+.firefly-task .listen-row .replay-button:hover, .firefly-secondary:hover { color: var(--gold); background: #34515a; }
+
+.firefly-board { position: relative; display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; }
+
+.firefly-board section {
+  min-width: 0;
+  padding: 6px clamp(4px, 2vw, 12px) 9px;
+  border: 1px solid;
+  border-radius: 18px;
+}
+
+.firefly-board h2 { font-size: 15px; text-align: center; margin-bottom: 3px; }
+
+.firefly-board .firefly-lantern {
+  border-color: #c3985e9c;
+  background: radial-gradient(ellipse at 50% 65%, #4d4136, #292e2f 84%);
+}
+
+.firefly-board .firefly-grass {
+  border-color: #78a58476;
+  background: radial-gradient(ellipse at 65% 100%, #2d5547, #1f3536 74%);
+}
+
+.firefly-board .firefly-grass h2 { color: var(--mint); }
+
+.firefly-slots, .firefly-grass-lights {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.firefly-slots { width: min(100%, 358px); margin-inline: auto; }
+.firefly-slot {
+  min-height: 46px;
+  border: 1px dashed #f7c58369;
+  border-radius: 13px;
+  background: #10253165;
+}
+
+.firefly-grass-lights {
+  min-height: 46px;
+  width: min(100%, 290px);
+  align-content: center;
+  margin-inline: auto;
+}
+.firefly-grass-empty { grid-column: 1 / -1; color: #a1c2a4; text-align: center; font-size: 24px; }
+
+.firefly-bug {
+  display: grid;
+  width: 100%;
+  min-height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+}
+
+.firefly-bug:enabled:hover { background: #ffdf9530; }
+.firefly-bug.is-counted { box-shadow: inset 0 0 0 2px #fff1ab; background: #ffdf9538; }
+
+.firefly-glow {
+  position: relative;
+  z-index: 1;
+  width: 14px;
+  height: 17px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 60%, #fffbd5 12%, #ffe59b 50%, #edaa4c 88%);
+  box-shadow: 0 0 11px 4px #fcd46b7d, 0 0 24px #ffcb78b2;
+}
+
+.firefly-glow::before, .firefly-glow::after {
+  position: absolute;
+  top: 0;
+  width: 9px;
+  height: 6px;
+  border-radius: 80%;
+  background: #fff4d1c4;
+  content: "";
+}
+.firefly-glow::before { left: -6px; transform: rotate(25deg); }
+.firefly-glow::after { right: -6px; transform: rotate(-25deg); }
+.is-extra .firefly-glow {
+  background: radial-gradient(ellipse at 50% 60%, #f9ffe3 12%, #c8faa5 55%, #75c68b 92%);
+  box-shadow: 0 0 11px 4px #9fea977d, 0 0 24px #aaf4a8b2;
+}
+
+.firefly-move-progress {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 12px;
+  min-height: 46px;
+  margin-top: 5px;
+}
+.firefly-move-dots { display: flex; gap: 7px; padding-inline: 4px; }
+.firefly-move-dots span {
+  width: 12px;
+  height: 12px;
+  border: 1px solid #afc2b0;
+  border-radius: 50%;
+}
+.firefly-move-dots .is-lit { background: var(--gold); border-color: var(--gold); }
+
+.firefly-answer, .firefly-result { text-align: center; }
+.firefly-answer h2 { font-size: clamp(20px, 4vw, 26px); }
+.firefly-options { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+
+.firefly-options button {
+  width: clamp(56px, 14vw, 77px);
+  min-height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 13px;
+  background: #f9e2a4;
+  color: #2b322d;
+  font-size: 28px;
+  font-weight: 850;
+}
+
+.firefly-options button:hover { background: #fff5cd; }
+.firefly-retry { color: var(--gold); font-weight: 650; }
+.firefly-mode { display: flex; margin: 10px auto 0; }
+.firefly-equation { margin: 4px 0; color: var(--gold); font-size: 29px; font-weight: 850; }
+.firefly-result { padding-top: 8px; }
+.firefly-result p:not(.firefly-equation), .firefly-delivery > p { color: var(--soft); }
+.firefly-game .primary-button { margin: 9px 0 0; color: #302a1b; background: #ffdc90; box-shadow: 0 3px 0 #ab7d48; }
+.firefly-game .primary-button:hover { background: #ffe8ae; }
+
+.firefly-delivery { padding: clamp(12px, 3vw, 26px); text-align: center; }
+.firefly-recipient { display: block; font-size: 41px; }
+.firefly-postcard {
+  position: relative;
+  max-width: 438px;
+  margin: 15px auto;
+  padding: 6px;
+  border-radius: 12px;
+  background: #fee7b3;
+}
+.firefly-postcard img { display: block; width: 100%; max-height: 178px; object-fit: cover; border-radius: 7px; }
+.firefly-postcard .firefly-route-lights {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  left: 6px;
+  padding-bottom: 4px;
+  border-radius: 0 0 7px 7px;
+  background: linear-gradient(transparent, #112630);
+}
+.firefly-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 9px; }
+.firefly-actions .primary-button { margin: 0; }
+
+@media (max-width: 720px) {
+  .firefly-route-list { grid-template-columns: 1fr; }
+  .firefly-board { grid-template-columns: 1fr; gap: 7px; }
+  .firefly-board section { padding-bottom: 5px; }
+  .firefly-trail-picture { min-height: 137px; }
+}
+
+@media (max-width: 310px) {
+  .firefly-play { padding-inline: 4px; }
+  .firefly-board section { padding-inline: 3px; }
+  .firefly-slots, .firefly-grass-lights { gap: 1px; }
+}
+
+button.firefly-waypoint {
+  position: relative;
+  padding: 0;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 4px #ffda7534;
+}
+
+button.firefly-waypoint::after { position: absolute; inset: -12px; content: ""; }
+button.firefly-waypoint:hover { background: #645d47; }
+.firefly-demo { margin-bottom: 10px; color: var(--gold); font-size: 14px; }

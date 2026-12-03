@@ -34,3 +34,7 @@ edge-tts --voice zh-CN-XiaoxiaoNeural --rate=-6% --pitch=-2Hz --volume=+0% --tex
 游戏素材由上述原始录音转成 24 kHz、16 位单声道 PCM WAV，按同样标准调整音量，在首尾分别补 65 ms 和 110 ms 静音。处理后的录音同样采用 CC BY-SA 3.0。
 
 森林动物、池塘朋友、水果篮和玩具箱的 16 个发音使用 Piper 的美式英语 `en_US-libritts_r-medium` 音色离线合成（speaker ID 0，语速比例 `1.12`）。音频统一转成 24 kHz、16 位单声道 PCM WAV，匹配入门发音的音量与留白。音色模型来自 [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/libritts_r/medium/MODEL_CARD)，训练数据 [LibriTTS-R](https://www.openslr.org/141/) 采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
+
+## 萤火虫邮路
+
+`firefly-*.wav` 的普通话关卡提示、答题反馈和送达旁白沿用晓晓音色、合成参数和导出规格。`firefly-chime.wav` 是用正弦波生成的飞行提示音。游戏点数复用已录制的普通话数字。
