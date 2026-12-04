@@ -28,17 +28,21 @@
 .story-library-wall h1 { font: 850 clamp(39px, 8vw, 74px)/1.1 var(--serif); }
 .story-library-wall > p { margin-top: 10px; font-weight: 650; }
 .story-shelf {
-  display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 20px;
-  min-height: 230px;
-  margin: 19px 0 0;
-  padding: 14px clamp(14px, 5vw, 56px) 1px;
-  border-bottom: 13px solid #986347;
-  border-radius: 0 0 6px 6px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  row-gap: 26px;
+  margin: 25px 0 0;
+  padding: 0;
   list-style: none;
-  box-shadow: 0 9px 0 -4px #714832, 0 23px 23px -16px #57332480;
+}
+.story-shelf li {
+  display: grid;
+  justify-items: center;
+  align-items: end;
+  min-width: 0;
+  padding: 0 clamp(6px, 1.2vw, 14px) 1px;
+  border-bottom: 10px solid #986347;
+  box-shadow: 0 7px 0 -3px #714832, 0 18px 18px -14px #57332480;
 }
 .story-book {
   position: relative;
@@ -46,9 +50,9 @@
   isolation: isolate;
   flex-direction: column;
   justify-content: flex-end;
-  width: clamp(156px, 28vw, 210px);
+  width: min(100%, 210px);
   aspect-ratio: 0.75;
-  padding: 12px 14px 18px 20px;
+  padding: 10px clamp(7px, 1vw, 14px) clamp(10px, 1.4vw, 18px);
   overflow: hidden;
   transform-origin: bottom left;
   border: 1px solid #69547a;
@@ -79,7 +83,7 @@
   text-wrap: balance;
   text-shadow: 0 2px 6px #211731;
 }
-.story-book span { font-size: clamp(16px, 2.3vw, 24px); }
+.story-book span { font-size: clamp(16px, 2vw, 23px); }
 .story-book:hover, .story-book:focus-visible { transform: translateY(-7px) rotate(-3deg); }
 
 .story-opening {
@@ -158,6 +162,12 @@
   100% { opacity: 1; clip-path: inset(0); }
 }
 @keyframes reveal-reader { 0%, 95% { opacity: 1; } 100% { opacity: 0; } }
+@media (max-width: 930px) {
+  .story-shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 540px) {
+  .story-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (prefers-reduced-motion: reduce) {
   .story-book { transition: none; }
   .story-book:hover, .story-book:focus-visible { transform: none; }

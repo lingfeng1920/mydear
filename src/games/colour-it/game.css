@@ -1,0 +1,47 @@
+.trace-paper {
+  width: min(390px, 100%);
+  margin: 18px auto 8px;
+  padding: 7px;
+  border: 1px solid #dbcaa2;
+  border-radius: 17px;
+  background: #fffdf4;
+  box-shadow: 0 4px 0 #c8b78966;
+}
+.trace-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 9px;
+  background: repeating-linear-gradient(0deg, transparent 0 23px, #ede1c644 23px 24px);
+  touch-action: none;
+  cursor: crosshair;
+}
+.trace-palette {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 13px;
+}
+.trace-palette button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #e2dccb;
+  border-radius: 12px;
+  background: #fffef9;
+}
+.trace-palette button[aria-pressed="true"] { border-color: #62503a; background: #f5ebd4; }
+.trace-palette button span {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--crayon);
+  color: white;
+  font-weight: 800;
+}
+.colour-it .game-controls button:disabled { opacity: .52; }

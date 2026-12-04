@@ -15,6 +15,9 @@ export function BackLink({ href, navigate, children, className = "" }) {
 
 export function CardIcon({ name }) {
   if (name === "stamp") return <span className="mini-stamp">1 2 3</span>;
+  if (name === "letters") return <span className="mini-stamp">A a</span>;
+  if (name === "puzzle") return <span className="mini-activity">🧩</span>;
+  if (name === "brush") return <span className="mini-activity">🖍️</span>;
   return <Icon name={name} />;
 }
 

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const gameUrl = "/#/data/firefly-mail";
 
-test("离线夜景里的萤火虫会飞行和渐亮，减少动态效果时保持静止", async ({ page, context }) => {
+test("离线夜景加载灯笼和草丛插画，萤火虫会飞行和渐亮", async ({ page, context }) => {
   await context.setOffline(true);
   await page.setViewportSize({ width: 360, height: 740 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -29,6 +29,21 @@ test("离线夜景里的萤火虫会飞行和渐亮，减少动态效果时保�
   const bannerLight = banner.locator(".firefly-meadow span").first();
   await expect(banner).toHaveCSS("background-image", /firefly-trail\.webp/);
   await expect(bannerLight).toHaveCSS("animation-name", "firefly-meadow-flight");
+  const illustrations = page.locator(".firefly-illustration");
+  await expect(illustrations).toHaveCount(2);
+  const props = await illustrations.evaluateAll(async (images) => Promise.all(images.map(async (image) => {
+    await image.decode();
+    return new URL(image.src).pathname.split("/").at(-1);
+  })));
+  expect(props).toEqual(["firefly-lantern.webp", "firefly-grass.webp"]);
+
+  const lanternLight = page.locator(".firefly-lantern-light");
+  await expect(lanternLight).toHaveCSS("transition-duration", "0.3s");
+  await expect(lanternLight).toHaveCSS("opacity", "0.2");
+  await actionButton(page, true).click();
+  await expect(lanternLight).toHaveCSS("opacity", "0.4");
+  await page.getByRole("button", { name: "撤回上一只" }).click();
+  await expect(lanternLight).toHaveCSS("opacity", "0.2");
   await actionButton(page, true).click();
   await answerButton(page, 2).click();
   const lit = banner.locator(".is-lit > .firefly-waypoint");
@@ -36,6 +51,9 @@ test("离线夜景里的萤火虫会飞行和渐亮，减少动态效果时保�
     .toBe("firefly-waypoint-light");
 
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(() => lanternLight.evaluate((element) => (
+    Number.parseFloat(getComputedStyle(element).transitionDuration)
+  ))).toBeLessThan(0.01);
   await expect(bannerLight).toHaveCSS("animation-name", "none");
   await expect.poll(() => bannerLight.evaluate((element) => getComputedStyle(element, "::before").animationName))
     .toBe("none");
@@ -147,6 +165,20 @@ test("窄屏可以逐级送完五条邮路，解锁进度在刷新后保留", as
       }
       if (route === 3 && stop === 1) {
         await expect(page.getByRole("button", { name: /^放走灯笼里的第/ })).toHaveCount(10);
+      }
+      if (route === 3 && stop === 2) {
+        const firstBug = actionButton(page, true);
+        const sixthBug = page.getByRole("button", { name: "请进草丛里的第 6 只萤火虫" });
+        const firstRowTop = () => firstBug.evaluate((button) => (
+          button.getBoundingClientRect().top - button.closest(".firefly-grass-scene").getBoundingClientRect().top
+        ));
+        const initialTop = await firstRowTop();
+        await sixthBug.click();
+        await expect(sixthBug).toHaveCount(0);
+        expect(await firstRowTop()).toBeCloseTo(initialTop, 1);
+        await page.getByRole("button", { name: "撤回上一只" }).click();
+        await expect(sixthBug).toBeVisible();
+        expect(await firstRowTop()).toBeCloseTo(initialTop, 1);
       }
       if (route === 4 && stop === 1) {
         await page.getByRole("button", { name: "重听", exact: true }).click();

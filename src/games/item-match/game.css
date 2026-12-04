@@ -1,0 +1,53 @@
+.match-board {
+  display: grid;
+  gap: 12px;
+  max-width: 520px;
+  margin: 21px auto 0;
+  padding: 13px;
+  border: 1px solid #e1dfc9;
+  border-radius: 20px;
+  background: #f3efdc;
+}
+.match-row {
+  display: grid;
+  grid-template-columns: repeat(var(--match-columns), minmax(0, 1fr));
+  gap: 7px;
+}
+.match-card {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 53px;
+  place-items: center;
+  padding: 5px;
+  border: 1px solid #c7d8c7;
+  border-radius: 12px;
+  background: #f4faf0;
+  color: #294a38;
+  font: 800 clamp(26px, 6vw, 40px)/1.1 system-ui, sans-serif;
+}
+.match-targets .match-card {
+  border-color: #e7cfab;
+  background: #fff4d9;
+}
+.match-card[aria-pressed="true"] {
+  outline: 3px solid #437b56;
+  outline-offset: -3px;
+  background: #dcefd9;
+}
+.match-card[aria-disabled="true"] {
+  opacity: .62;
+  cursor: default;
+}
+.match-card[aria-disabled="true"]::after {
+  content: "✓";
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  color: #315940;
+  font: 800 14px/1 system-ui, sans-serif;
+}
+@media (min-width: 560px) {
+  .match-row { display: flex; justify-content: center; }
+  .match-card { flex: 1 1 0; min-height: 68px; }
+}

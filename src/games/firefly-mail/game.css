@@ -275,50 +275,84 @@
 
 .firefly-task .listen-row .replay-button:hover, .firefly-secondary:hover { color: var(--gold); background: #34515a; }
 
-.firefly-board { position: relative; display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; }
+.firefly-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 12px;
+}
 
-.firefly-board section {
+.firefly-board > section {
   min-width: 0;
-  padding: 6px clamp(4px, 2vw, 12px) 9px;
-  border: 1px solid;
-  border-radius: 18px;
 }
 
-.firefly-board h2 { font-size: 15px; text-align: center; margin-bottom: 3px; }
+.firefly-board h2 { font-size: 15px; text-align: center; margin-bottom: 4px; }
+.firefly-lantern h2 { color: var(--gold); }
+.firefly-grass h2 { color: var(--mint); }
 
-.firefly-board .firefly-lantern {
-  border-color: #c3985e9c;
-  background: radial-gradient(ellipse at 50% 65%, #4d4136, #292e2f 84%);
+.firefly-lantern-scene, .firefly-grass-scene {
+  position: relative;
+  margin-inline: auto;
 }
 
-.firefly-board .firefly-grass {
-  border-color: #78a58476;
-  background: radial-gradient(ellipse at 65% 100%, #2d5547, #1f3536 74%);
+.firefly-lantern-scene {
+  width: min(100%, 410px);
+  height: clamp(148px, 52vw, 218px);
 }
 
-.firefly-board .firefly-grass h2 { color: var(--mint); }
+.firefly-lantern-scene[data-limit="10"] { height: 218px; }
+
+.firefly-illustration {
+  position: absolute;
+  inset: auto 0 0;
+  display: block;
+  width: 100%;
+  pointer-events: none;
+}
+
+.firefly-lantern .firefly-illustration { height: 100%; }
+
+.firefly-lantern-light {
+  position: absolute;
+  inset: 38% 18% 19% 11%;
+  border-radius: 20%;
+  background: radial-gradient(ellipse at 44% 70%, #ffc66b53, #ffc66b1c 50%, transparent 75%);
+  pointer-events: none;
+}
 
 .firefly-slots, .firefly-grass-lights {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 3px;
 }
 
-.firefly-slots { width: min(100%, 358px); margin-inline: auto; }
-.firefly-slot {
-  min-height: 46px;
-  border: 1px dashed #f7c58369;
-  border-radius: 13px;
-  background: #10253165;
+.firefly-slots {
+  position: absolute;
+  top: 59.5%;
+  left: 47%;
+  width: min(100%, max(220px, 69%));
+  transform: translate(-50%, -50%);
+}
+
+.firefly-slot { min-height: 44px; }
+
+.firefly-grass-scene {
+  display: grid;
+  align-content: start;
+  width: min(100%, 365px);
+  min-height: 112px;
+  /* Keep the first row in place when a sixth firefly needs the second row. */
+  padding-top: 24px;
 }
 
 .firefly-grass-lights {
-  min-height: 46px;
-  width: min(100%, 290px);
-  align-content: center;
-  margin-inline: auto;
+  position: relative;
+  width: min(100%, max(220px, 83%));
+  justify-self: center;
 }
-.firefly-grass-empty { grid-column: 1 / -1; color: #a1c2a4; text-align: center; font-size: 24px; }
+
+.firefly-grass-lights > :nth-child(even) .firefly-glow { top: -6px; }
+.firefly-grass-lights > :nth-child(6):last-child { grid-column: 3; }
 
 .firefly-bug {
   display: grid;
@@ -333,6 +367,11 @@
 
 .firefly-bug:enabled:hover { background: #ffdf9530; }
 .firefly-bug.is-counted { box-shadow: inset 0 0 0 2px #fff1ab; background: #ffdf9538; }
+.firefly-bug:enabled:is(:hover, :focus-visible) .firefly-glow { filter: brightness(1.3); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .firefly-lantern-light { transition: opacity .3s ease-out; }
+}
 
 .firefly-glow {
   position: relative;
@@ -429,14 +468,17 @@
 @media (max-width: 720px) {
   .firefly-route-list { grid-template-columns: 1fr; }
   .firefly-board { grid-template-columns: 1fr; gap: 7px; }
-  .firefly-board section { padding-bottom: 5px; }
   .firefly-trail-picture { min-height: 137px; }
+}
+
+@media (max-width: 360px) {
+  .firefly-slots { left: 50%; }
+  .firefly-slot:nth-child(5n + 1) .firefly-glow { left: 5px; }
+  .firefly-slot:nth-child(5n) .firefly-glow { right: 14px; }
 }
 
 @media (max-width: 310px) {
   .firefly-play { padding-inline: 4px; }
-  .firefly-board section { padding-inline: 3px; }
-  .firefly-slots, .firefly-grass-lights { gap: 1px; }
 }
 
 button.firefly-waypoint {

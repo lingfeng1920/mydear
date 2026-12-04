@@ -1,0 +1,92 @@
+.puzzle-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(12px, 3vw, 28px);
+  margin-top: 20px;
+}
+.puzzle-board {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(var(--puzzle-cols), minmax(0, 1fr));
+  aspect-ratio: 3 / 2;
+  outline: 4px solid #c3bc9b;
+  border-radius: 6px;
+  background: #e8e3cf;
+}
+.puzzle-slot {
+  position: relative;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 1px dashed #80907a;
+  background-color: #f6f1e3;
+  background-image: linear-gradient(#fffbedb8, #fffbedb8);
+}
+.puzzle-slot:focus-visible {
+  z-index: 1;
+  outline-offset: -3px;
+}
+.puzzle-guide .puzzle-slot:not(.filled) {
+  background-image: linear-gradient(#fffbedb8, #fffbedb8), var(--puzzle-art);
+}
+.puzzle-slot.filled {
+  border-color: transparent;
+  background-image: var(--puzzle-art);
+  cursor: default;
+}
+.puzzle-side {
+  display: grid;
+  gap: 10px;
+}
+.puzzle-preview img {
+  display: block;
+  width: min(100%, 146px);
+  margin-inline: auto;
+  border: 3px solid #e8debe;
+  border-radius: 6px;
+}
+.puzzle-tray {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.puzzle-piece {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  aspect-ratio: 6 / 5;
+  border: 0;
+  border-radius: 6px;
+  background-color: #e8e3cf;
+  background-image: var(--puzzle-art);
+  outline: 1px solid #34504061;
+  box-shadow: 0 2px 0 #203d3099;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.puzzle-piece[aria-pressed="true"] {
+  outline: 3px solid #a4542a;
+  outline-offset: 1px;
+}
+.puzzle-piece:disabled {
+  visibility: hidden;
+}
+.puzzle-drag {
+  position: fixed;
+  z-index: 2;
+  width: clamp(48px, 10vw, 85px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+@media (max-width: 560px) {
+  .puzzle-workspace { grid-template-columns: minmax(0, 1fr); }
+  .puzzle-side { grid-template-columns: minmax(46px, .26fr) minmax(0, 1fr); align-items: start; }
+  .puzzle-board { min-height: calc(var(--puzzle-rows) * 44px); }
+}
+@media (max-width: 320px) {
+  .puzzle-tray { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

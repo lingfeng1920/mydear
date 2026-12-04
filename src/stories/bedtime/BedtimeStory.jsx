@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { BackLink, Icon } from "../../shared/ui/components.jsx";
 import { assetUrl } from "../../shared/assetUrl.js";
 import { loadSceneRenderer } from "../../games/shared/loadSceneRenderers.js";
-import { BookOpening } from "../BookOpening.jsx";
+import { BookOpening, useBookOpening } from "../BookOpening.jsx";
 import { beats, cues, nightStill, scenes, storyDuration, storySceneIndex } from "./story.js";
 import { defaultView, useStoryView } from "./useStoryView.js";
 import "./bedtime.css";
@@ -17,21 +17,9 @@ export function BedtimeStory({ book, backHref, animateOpening, navigate, soundEn
   const [cue, setCue] = useState(0);
   const [threeActive, setThreeActive] = useState(false);
   const [audioUnavailable, setAudioUnavailable] = useState(false);
-  const [opening, setOpening] = useState(() => animateOpening && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const { opening, finishOpening } = useBookOpening(animateOpening);
   const interactive = threeActive && !opening;
   const { view, rotate, zoom, reset, stageProps } = useStoryView(stage, interactive);
-
-  useEffect(() => {
-    if (!opening) return;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const finishOpening = () => setOpening(false);
-    const deadline = window.setTimeout(finishOpening, 1450);
-    motion.addEventListener("change", finishOpening);
-    return () => {
-      window.clearTimeout(deadline);
-      motion.removeEventListener("change", finishOpening);
-    };
-  }, [opening]);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -224,7 +212,7 @@ export function BedtimeStory({ book, backHref, animateOpening, navigate, soundEn
           <span>{mode === "finished" ? "故事结束" : `${sceneIndex + 1} / ${scenes.length} 幕`}</span>
         </div>
       </div>
-      {opening && <BookOpening book={book} onFinished={() => setOpening(false)} />}
+      {opening && <BookOpening book={book} onFinished={finishOpening} />}
       <audio ref={audio} src={assetUrl("stories/goodnight-letter.wav")} muted={!soundEnabled} preload="auto" />
     </section>
   );

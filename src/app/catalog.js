@@ -1,8 +1,12 @@
 import airMail from "../games/air-mail/index.js";
 import animalGifts from "../games/animal-gifts/index.js";
+import colourIt from "../games/colour-it/index.js";
 import englishPostOffice from "../games/english-post-office/index.js";
 import fireflyMail from "../games/firefly-mail/index.js";
+import forestPuzzle from "../games/forest-puzzle/index.js";
+import { letterMatch, numberMatch } from "../games/item-match/index.js";
 import mailSorting from "../games/mail-sorting/index.js";
+import orchardCounting from "../games/orchard-counting/index.js";
 import parcelTrain from "../games/parcel-train/index.js";
 import stampPostOffice from "../games/stamp-post-office/index.js";
 import { goodnightBook, storyBookHref, storyBooks, storyShelfHref } from "../stories/bookCatalog.js";
@@ -16,7 +20,7 @@ export const subjects = [
     description: "听单词，认识新朋友",
     theme: "english",
     icon: "headphones",
-    games: [englishPostOffice, animalGifts],
+    games: [englishPostOffice, animalGifts, letterMatch],
   },
   {
     id: "data",
@@ -24,7 +28,15 @@ export const subjects = [
     description: "点一点，认识 1 到 10",
     theme: "math",
     icon: "stamp",
-    games: [stampPostOffice, mailSorting, parcelTrain, airMail, fireflyMail],
+    games: [stampPostOffice, mailSorting, parcelTrain, airMail, fireflyMail, numberMatch, orchardCounting],
+  },
+  {
+    id: "explore",
+    title: "森林工坊",
+    description: "拼森林，画邮票",
+    theme: "explore",
+    icon: "puzzle",
+    games: [forestPuzzle, colourIt],
   },
 ];
 

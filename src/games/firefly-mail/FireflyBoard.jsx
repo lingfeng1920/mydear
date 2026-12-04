@@ -1,4 +1,5 @@
 import { useImperativeHandle, useLayoutEffect, useRef } from "react";
+import { assetUrl } from "../../shared/assetUrl.js";
 
 export function fireflyGroups({ question, limit, moved }) {
   const original = Array.from({ length: question.start }, (_, index) => index);
@@ -83,41 +84,47 @@ export function FireflyBoard({ ref, game, ready, retry, onMove, onCount }) {
     <div className="firefly-board" ref={boardRef}>
       <section className="firefly-lantern" aria-labelledby="firefly-lantern-label">
         <h2 id="firefly-lantern-label">灯笼</h2>
-        <div className="firefly-slots">
-          {Array.from({ length: limit }, (_, slot) => {
-            const id = lantern[slot];
-            return (
-              <div className="firefly-slot" key={slot}>
-                {id !== undefined && (
-                  <Firefly
-                    id={id}
-                    label={`${ready ? "数" : "放走"}灯笼里的第 ${slot + 1} 只萤火虫`}
-                    extra={adding && moved.includes(id)}
-                    canCount={ready && !solved}
-                    counted={counted.includes(id)}
-                    disabled={solved || (!ready && adding)}
-                    onClick={() => ready ? onCount(id) : onMove(id)}
-                  />
-                )}
-              </div>
-            );
-          })}
+        <div className="firefly-lantern-scene" data-limit={limit}>
+          <img className="firefly-illustration" src={assetUrl("game-scene/firefly-lantern.webp")} alt="" draggable={false} />
+          <div className="firefly-lantern-light" style={{ opacity: lantern.length / limit }} aria-hidden="true" />
+          <div className="firefly-slots">
+            {Array.from({ length: limit }, (_, slot) => {
+              const id = lantern[slot];
+              return (
+                <div className="firefly-slot" key={slot}>
+                  {id !== undefined && (
+                    <Firefly
+                      id={id}
+                      label={`${ready ? "数" : "放走"}灯笼里的第 ${slot + 1} 只萤火虫`}
+                      extra={adding && moved.includes(id)}
+                      canCount={ready && !solved}
+                      counted={counted.includes(id)}
+                      disabled={solved || (!ready && adding)}
+                      onClick={() => ready ? onCount(id) : onMove(id)}
+                    />
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
       <section className="firefly-grass" aria-labelledby="firefly-grass-label">
         <h2 id="firefly-grass-label">草丛</h2>
-        <div className="firefly-grass-lights">
-          {grass.map((id, index) => (
-            <Firefly
-              key={id}
-              id={id}
-              label={`${adding ? "请进" : "已回到"}草丛里的第 ${index + 1} 只萤火虫`}
-              extra={!adding}
-              disabled={ready || solved || !adding}
-              onClick={() => onMove(id)}
-            />
-          ))}
-          {!grass.length && <span className="firefly-grass-empty" aria-hidden="true">❋</span>}
+        <div className="firefly-grass-scene">
+          <img className="firefly-illustration" src={assetUrl("game-scene/firefly-grass.webp")} alt="" draggable={false} />
+          <div className="firefly-grass-lights">
+            {grass.map((id, index) => (
+              <Firefly
+                key={id}
+                id={id}
+                label={`${adding ? "请进" : "已回到"}草丛里的第 ${index + 1} 只萤火虫`}
+                extra={!adding}
+                disabled={ready || solved || !adding}
+                onClick={() => onMove(id)}
+              />
+            ))}
+          </div>
         </div>
       </section>
     </div>

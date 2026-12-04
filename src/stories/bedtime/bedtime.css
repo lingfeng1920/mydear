@@ -2,7 +2,6 @@
   --accent: #504879;
   --card: #efebf7;
   --tile: #e2d9f0;
-  grid-column: 1 / -1;
 }
 
 .story-reader-page + #announcements { position: fixed; inset: 0 auto auto 0; }
