@@ -2,7 +2,7 @@
 
 森林邮局是一个面向 3–5 岁儿童的学前游戏。孩子可以跟着小狐狸听英语、练习点数和加减，也可以去森林工坊拼图、描画，或打开一本有旁白的故事书。
 
-[在线试玩森林邮局](http://116.62.211.40/mydear/) · [打开森林工坊](http://116.62.211.40/mydear/#/explore) · [打开故事书架](http://116.62.211.40/mydear/#/storybook)
+[在线试玩森林邮局](https://dear.cooti.cn/) · [打开森林工坊](https://dear.cooti.cn/#/explore) · [打开故事书架](https://dear.cooti.cn/#/storybook)
 
 ![森林邮局插画](public/assets/forest-post.webp)
 
