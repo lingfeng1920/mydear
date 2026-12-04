@@ -1,4 +1,5 @@
 import { chromium, expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { routes } from "../src/games/air-mail/routes.js";
 
 const offlinePage = new URL("../dist/index.html", import.meta.url).href;
@@ -62,7 +63,7 @@ test("20 张地图均可按序通关，且每关最短航线都更长", () => {
   ]);
 });
 
-test("窄屏静音离线时，可以用触控和键盘走完 20 关", async ({ page, context }) => {
+async function useFlatFlight(context) {
   await context.addInitScript(() => {
     const getContext = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (kind, ...options) {
@@ -70,12 +71,115 @@ test("窄屏静音离线时，可以用触控和键盘走完 20 关", async ({ p
     };
   });
   await context.setOffline(true);
+}
+
+test("平面飞机连续飞过格子，连点时从当前画面位置接着飞", async ({ page, context }) => {
+  await useFlatFlight(context);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(offlineGame);
+  await tile(page, 6).tap();
+  await page.locator("#practice").press("Enter");
+
+  const positions = await page.evaluate(async () => {
+    const plane = document.querySelector(".air-flat-plane");
+    const left = () => plane.getBoundingClientRect().left;
+    const nextFrame = () => new Promise(requestAnimationFrame);
+    const transition = () => plane.getAnimations().find((animation) => animation.transitionProperty === "transform");
+    const start = left();
+    document.querySelector("#air-tile-9").click();
+    await nextFrame();
+    const firstFlight = transition();
+    firstFlight.pause();
+    firstFlight.currentTime = 140;
+    const midFlight = left();
+    const firstTarget = document.querySelector("#air-tile-9").getBoundingClientRect().left;
+
+    document.querySelector("#air-tile-10").click();
+    await nextFrame();
+    const secondFlight = transition();
+    secondFlight.pause();
+    secondFlight.currentTime = 0;
+    const resumed = left();
+    secondFlight.finish();
+    const landed = left();
+    return { start, midFlight, firstTarget, resumed, landed };
+  });
+  expect(positions.midFlight).toBeGreaterThan(positions.start);
+  expect(positions.midFlight).toBeLessThan(positions.firstTarget);
+  expect(positions.resumed).toBeCloseTo(positions.midFlight, 0);
+  expect(positions.landed).toBeGreaterThan(positions.firstTarget);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await tile(page, 6).tap();
+  const plane = board(page).locator(".air-flat-plane");
+  await expect(board(page)).toHaveAttribute("data-position", "6");
+  expect(await plane.evaluate((element) => element.getAnimations().length)).toBe(0);
+  const [aircraft, destination] = await Promise.all([plane.boundingBox(), tile(page, 6).boundingBox()]);
+  expect(aircraft.x + aircraft.width / 2).toBeCloseTo(destination.x + destination.width / 2, 0);
+  expect(aircraft.y + aircraft.height / 2).toBeCloseTo(destination.y + destination.height / 2, 0);
+});
+
+test("连续转弯时飞机沿可飞格绕过树林", async ({ page, context }) => {
+  await useFlatFlight(context);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(offlineGame);
+  await tile(page, 6).tap();
+  await page.locator("#practice").press("Enter");
+  await followShortestFlight(page, routes[0]);
+  await nextLevel(page);
+  await expect(board(page)).toHaveAttribute("data-position", "4");
+
+  const result = await page.evaluate(async () => {
+    const plane = document.querySelector(".air-flat-plane");
+    const tile = (index) => document.getElementById(`air-tile-${index}`);
+    function center(element) {
+      const bounds = element.getBoundingClientRect();
+      return [bounds.x + bounds.width / 2, bounds.y + bounds.height / 2];
+    }
+    const [originX, originY] = center(tile(0));
+    const [diagonalX, diagonalY] = center(tile(5));
+    const deadline = performance.now() + 3500;
+    let crossedTrees = false;
+    const flight = new Promise((resolve) => {
+      function sample(time) {
+        const [planeX, planeY] = center(plane);
+        const x = (planeX - originX) / (diagonalX - originX);
+        const y = (planeY - originY) / (diagonalY - originY);
+        if (x > .5 && x < 2.5 && y > .5 && y < 1.5) crossedTrees = true;
+        const arrived = Math.abs(x - 3) < .05 && Math.abs(y - 1) < .05;
+        if (arrived || time >= deadline) resolve({ arrived, crossedTrees });
+        else requestAnimationFrame(sample);
+      }
+      requestAnimationFrame(sample);
+    });
+    for (const index of [0, 1, 2, 3, 7]) {
+      tile(index).click();
+      await new Promise((resolve) => setTimeout(resolve, 40));
+    }
+    return flight;
+  });
+  expect(result).toEqual({ arrived: true, crossedTrees: false });
+  await expect(board(page)).toHaveAttribute("data-position", "7");
+});
+
+test("窄屏静音离线时，可以用触控和键盘走完 20 关", async ({ page, context }) => {
+  await useFlatFlight(context);
   await page.setViewportSize({ width: 320, height: 780 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(offlineGame);
   await page.getByRole("button", { name: "声音" }).click();
 
   await expect(board(page)).toHaveAttribute("data-renderer", "2d");
+  const demoArt = await board(page).locator(".air-tile-art").evaluateAll(async (images) => {
+    await Promise.all(images.map((image) => image.decode()));
+    return [...new Set(images.map((image) => new URL(image.src).pathname.split("/").at(-1)))];
+  });
+  expect(demoArt).toEqual(["flight-trees.webp", "flight-mailbox.webp"]);
+  const aircraft = board(page).locator(".air-flat-plane img");
+  await expect(aircraft).toHaveAttribute("src", /flight-plane\.webp$/);
+  await aircraft.evaluate((image) => image.decode());
+  await expect(tile(page, 6).locator(".air-tile-direction")).toHaveText("→");
+  await expect(board(page).locator(".air-tile-direction")).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await tile(page, 6).tap();
   await expect(page.locator("#practice")).toBeFocused();
@@ -93,6 +197,8 @@ test("窄屏静音离线时，可以用触控和键盘走完 20 关", async ({ p
   await page.keyboard.press("ArrowRight");
   await expect(tile(page, 9)).toBeFocused();
   await expect(tile(page, 9)).toHaveAccessibleDescription("可向左、右飞行，按对应方向键。");
+  await expect(tile(page, 8).locator(".air-tile-direction")).toHaveText("←");
+  await expect(tile(page, 10).locator(".air-tile-direction")).toHaveText("→");
   await keyboardRoute(page, ["Right", "Up", "Up"]);
   await nextLevel(page);
 
@@ -133,6 +239,12 @@ test("窄屏静音离线时，可以用触控和键盘走完 20 关", async ({ p
       await tile(page, route.start).press("ArrowDown");
       await expect(tile(page, bank)).toBeFocused();
       await expect(water).toHaveAttribute("data-flyable", "false");
+      await expect(water.locator(".air-tile-art")).toHaveAttribute("src", /flight-pond\.webp$/);
+      expect(await water.locator(".air-tile-art").evaluate(async (pond) => {
+        await pond.decode();
+        return pond.naturalWidth;
+      })).toBeGreaterThan(0);
+      await expect(water.locator(".air-tile-direction")).toHaveCount(0);
       await expect(tile(page, bank)).toHaveAccessibleDescription("可向上、左飞行，按对应方向键。");
       await water.tap();
       await expect(page.locator("#game-hint")).toContainText("沿岸绕过去");
@@ -160,12 +272,31 @@ test("窄屏静音离线时，可以用触控和键盘走完 20 关", async ({ p
   await expect(page.getByRole("heading", { name: "跟着小飞机飞一格" })).toBeFocused();
 });
 
-test("离线 WebGL 画面随飞机移动，丢失上下文后可以接着飞", async () => {
+test("离线 WebGL 绘制新版插画，飞机移动和回退正常", async () => {
   const browser = await chromium.launch({
     args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
   });
   try {
     const page = await browser.newPage({ offline: true, viewport: { width: 375, height: 840 } });
+    await page.addInitScript(() => {
+      window.uploadedArt = new Set();
+      for (const method of ["texImage2D", "texSubImage2D"]) {
+        const upload = WebGL2RenderingContext.prototype[method];
+        WebGL2RenderingContext.prototype[method] = function (...args) {
+          const result = upload.apply(this, args);
+          const source = args.at(-1);
+          if (source instanceof HTMLImageElement) window.uploadedArt.add(source.src);
+          return result;
+        };
+      }
+    });
+    async function expectArt(names) {
+      const sources = names.map((name) => {
+        const bytes = readFileSync(new URL(`../public/assets/game-scene/${name}.webp`, import.meta.url));
+        return `data:image/webp;base64,${bytes.toString("base64")}`;
+      });
+      await expect.poll(() => page.evaluate((art) => art.every((source) => window.uploadedArt.has(source)), sources)).toBe(true);
+    }
     const renderers = [];
     page.on("request", (request) => {
       if (request.url().endsWith("/cargo-renderer.js")) renderers.push(request.url());
@@ -174,7 +305,8 @@ test("离线 WebGL 画面随飞机移动，丢失上下文后可以接着飞", a
     await expect(page.locator("#game-air-mail")).toBeVisible();
     expect(renderers).toHaveLength(0);
     await page.locator("#game-air-mail").click();
-    await expect(board(page)).toHaveAttribute("data-renderer", "3d");
+    await expect(board(page)).toHaveAttribute("data-renderer", "3d", { timeout: 12000 });
+    await expectArt(["flight-plane", "flight-mailbox", "flight-trees"]);
     expect(renderers).toHaveLength(1);
     await tile(page, 6).click();
     await page.locator("#practice").click();
@@ -190,6 +322,7 @@ test("离线 WebGL 画面随飞机移动，丢失上下文后可以接着飞", a
       await followShortestFlight(page, route);
       await nextLevel(page);
     }
+    await expectArt(["flight-pond", "stamp-envelope"]);
     await expect(board(page)).toHaveAttribute("data-size", "6");
     await expect(board(page)).toHaveAttribute("data-renderer", "3d");
     expect(await canvas.count()).toBe(1);
@@ -208,12 +341,14 @@ test("离线 WebGL 画面随飞机移动，丢失上下文后可以接着飞", a
     await expect(board(page)).toHaveAttribute("data-renderer", "2d");
     await expect(canvas).toHaveCount(0);
     await expect(page.locator(`#${currentId}`)).toBeFocused();
+    await expect(board(page).locator(".air-flat-plane img")).toHaveAttribute("src", /flight-plane\.webp$/);
     await keyboardRoute(page, rest);
     await nextLevel(page);
 
     await page.locator(".game-bar .back-button").click();
     await page.locator("#game-parcel-train").click();
     await expect(page.locator(".cargo-yard")).toHaveAttribute("data-renderer", "3d");
+    await expectArt(["cargo-wagon", "cargo-parcel"]);
     expect(renderers).toHaveLength(1);
   } finally {
     await browser.close();

@@ -135,6 +135,11 @@
   :where(.game) .game-controls .primary-button, :where(.game) .game-controls .secondary-button { padding-inline: 12px; }
 }
 
+@media (max-width: 340px) {
+  :where(.game) .game-progress { min-width: 0; }
+  :where(.game) .progress-marks { flex-wrap: wrap; justify-content: flex-end; }
+}
+
 :where(.game) .choice-check {
   position: absolute;
   display: grid;

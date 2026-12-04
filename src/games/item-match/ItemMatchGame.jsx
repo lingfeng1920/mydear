@@ -77,9 +77,9 @@ function ItemMatchGame({ ref, mode, narrator, ...navigation }) {
   return (
     <PracticeLayout
       {...navigation}
-      className="item-match"
+      className={letters ? "item-match" : "item-match number-match"}
       title={letters ? "字母找朋友" : "数字找朋友"}
-      hint={letters ? "点一张大写字母卡，再帮它找到小写朋友。" : "点一张数字卡，再找圆点一样多的信袋。"}
+      hint={letters ? "点一张大写字母卡，再帮它找到小写朋友。" : "点一张数字邮票，再找圆点一样多的信袋。"}
       progress={`已配 ${matched.length} / ${round.cards.length} 对`}
     >
       <PracticeOptions
@@ -88,7 +88,7 @@ function ItemMatchGame({ ref, mode, narrator, ...navigation }) {
         value={group}
         onChange={(next) => next !== group && start(next)}
       />
-      <div className="match-board" style={{ "--match-columns": Math.min(round.cards.length, 3) }}>
+      <div className="match-board" style={{ "--match-columns": Math.min(round.cards.length, letters ? 3 : 4) }}>
         <div className="match-row" role="group" aria-label={letters ? "大写字母" : "数字卡"}>
           {round.cards.map((value) => (
             <button
@@ -101,6 +101,7 @@ function ItemMatchGame({ ref, mode, narrator, ...navigation }) {
               onClick={() => select(value)}
             >
               {value}
+              {!letters && matched.includes(value) && <span className="match-postmark" aria-hidden="true">✓</span>}
             </button>
           ))}
         </div>
@@ -115,6 +116,7 @@ function ItemMatchGame({ ref, mode, narrator, ...navigation }) {
               onClick={() => match(value)}
             >
               {letters ? value.toLowerCase() : <CountDots count={value} />}
+              {!letters && matched.includes(value) && <span className="match-postmark" aria-hidden="true">✓</span>}
             </button>
           ))}
         </div>

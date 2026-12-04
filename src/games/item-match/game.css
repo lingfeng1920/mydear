@@ -47,6 +47,70 @@
   color: #315940;
   font: 800 14px/1 system-ui, sans-serif;
 }
+
+.number-match .match-board {
+  gap: 14px;
+  max-width: 460px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.number-match .match-row { gap: clamp(5px, 1.8vw, 9px); }
+.number-match .match-card {
+  width: 100%;
+  min-height: 58px;
+  aspect-ratio: 1.36;
+  border: 0;
+  border-radius: 8px;
+  color: #254b38;
+  background: url("/assets/game-scene/number-stamp.webp") center / contain no-repeat;
+}
+.number-match .match-card[aria-pressed="true"] {
+  outline-offset: 1px;
+  filter: brightness(1.06) drop-shadow(0 3px 4px #43684b45);
+}
+.number-match .match-targets .match-card {
+  min-height: 64px;
+  aspect-ratio: 1;
+  border-radius: 28% 28% 19% 19%;
+  background-image: url("/assets/game-scene/sorting-sack.webp");
+}
+.number-match .match-card:not([aria-disabled="true"]):hover { filter: brightness(1.07); }
+.number-match .match-card[aria-disabled="true"] { opacity: 1; }
+.number-match .match-card[aria-disabled="true"]::after { content: none; }
+.number-match .practice-dots {
+  --dot-size: clamp(4px, 1.35vw, 9px);
+  position: absolute;
+  top: 60%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  grid-template-columns: repeat(5, var(--dot-size));
+  gap: clamp(2px, .7vw, 4px);
+}
+.number-match .practice-dots i {
+  width: var(--dot-size);
+  background: #693821;
+}
+.match-postmark {
+  position: absolute;
+  top: 4%;
+  right: 6%;
+  width: clamp(17px, 4vw, 25px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1px dashed #fff3ca;
+  border-radius: 50%;
+  background: #8d4029;
+  color: #fffae8;
+  box-shadow: 0 0 0 1px #8d4029;
+  font: 800 clamp(10px, 2.6vw, 15px)/1 system-ui, sans-serif;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .match-postmark { animation: post-office-confirm var(--motion-feedback); }
+}
+
 @media (min-width: 560px) {
   .match-row { display: flex; justify-content: center; }
   .match-card { flex: 1 1 0; min-height: 68px; }

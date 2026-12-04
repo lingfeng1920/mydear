@@ -94,19 +94,45 @@ test("letter and number matching have separate entries and retain progress after
   await expect(page.getByRole("button", { name: "大写 Z", exact: true })).toBeVisible();
   await expect(page.getByText("已配 0 / 6 对")).toBeVisible();
 
+  await page.setViewportSize({ width: 280, height: 760 });
   await page.goto("/#/data");
   await page.getByRole("link", { name: /数字找朋友/ }).click();
   await page.getByRole("button", { name: "7–10", exact: true }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(280);
+  expect(await page.locator(".match-row").evaluateAll((rows) => rows.every((row) => {
+    const bounds = row.getBoundingClientRect();
+    const cards = Array.from(row.querySelectorAll("button"), (button) => button.getBoundingClientRect());
+    return cards.every((card, index) => card.width >= 44 && card.height >= 44
+      && card.right <= bounds.right && (!index || cards[index - 1].right <= card.left));
+  }))).toBe(true);
+  await page.getByRole("button", { name: "数字 10", exact: true }).press("Enter");
+  await page.getByRole("button", { name: "7 个圆点", exact: true }).press("Enter");
+  await expect(page.locator(".match-postmark")).toHaveCount(0);
   for (const count of [7, 8, 9, 10]) {
-    await page.getByRole("button", { name: `数字 ${count}`, exact: true }).click();
-    await page.getByRole("button", { name: `${count} 个圆点`, exact: true }).click();
+    const stamp = page.getByRole("button", { name: `数字 ${count}`, exact: true });
+    const sack = page.getByRole("button", { name: `${count} 个圆点`, exact: true });
+    await expect(sack.locator(".practice-dots i")).toHaveCount(count);
+    await stamp.click();
+    await sack.click();
+    await expect(stamp.locator(".match-postmark")).toBeVisible();
+    await expect(sack.locator(".match-postmark")).toBeVisible();
   }
   await expect(page.getByText("都配对成功啦！")).toBeVisible();
   await page.getByRole("button", { name: "再玩一遍" }).click();
   await expect(page.getByText("已配 0 / 4 对")).toBeVisible();
+  await expect(page.locator(".match-postmark")).toHaveCount(0);
 });
 
 test("orchard counts each fruit once, checks the answer and rotates fruit scenes", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    window.orchardFlights = [];
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (keyframes, options) {
+      if (this.hasAttribute("data-picked")) window.orchardFlights.push(keyframes[0].transform);
+      return animate.call(this, keyframes, options);
+    };
+  });
   await page.goto("/#/data/orchard-counting");
   await page.getByRole("button", { name: "7–10", exact: true }).click();
   const basket = page.locator(".orchard-basket");
@@ -116,12 +142,18 @@ test("orchard counts each fruit once, checks the answer and rotates fruit scenes
   const total = await pieces.count();
   const choices = page.getByRole("group", { name: "选择总数" }).getByRole("button");
   await expect(choices.first()).toBeDisabled();
+  await page.locator(".orchard-leaves, .orchard-basket-art").evaluateAll((images) => (
+    Promise.all(images.map((image) => image.decode()))
+  ));
 
   await pieces.first().press("Enter");
   await pieces.first().press("Enter");
   await expect(basket).toHaveAccessibleName(/篮子里已有 1 个/);
+  await expect.poll(() => page.evaluate(() => window.orchardFlights)).toEqual([expect.stringMatching(/^translate\(/)]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
   for (let index = 1; index < total; index += 1) await pieces.nth(index).click();
   await expect(basket).toHaveAccessibleName(new RegExp(`篮子里已有 ${total} 个`));
+  expect(await page.evaluate(() => window.orchardFlights)).toHaveLength(1);
 
   const correct = page.getByRole("button", { name: String(total), exact: true });
   await choices.filter({ hasNotText: new RegExp(`^${total}$`) }).first().click();
@@ -214,6 +246,18 @@ test("all five new games load local assets and respond from the offline file", a
     await expect.poll(() => page.locator(".game-surface img").evaluateAll(
       (images) => images.every((image) => image.complete && image.naturalWidth > 0),
     )).toBe(true);
+    if (route === "data/number-match") {
+      const art = await page.locator(".match-card").evaluateAll(async (cards) => {
+        const sources = new Set(cards.map((card) => getComputedStyle(card).backgroundImage.match(/url\("([^"]+)"\)/)?.[1]));
+        return Promise.all([...sources].map(async (source) => {
+          const image = new Image();
+          image.src = source;
+          await image.decode();
+          return new URL(image.src).pathname.split("/").at(-1);
+        }));
+      });
+      expect(art).toEqual(["number-stamp.webp", "sorting-sack.webp"]);
+    }
   }
   expect(requests).toEqual([]);
 });

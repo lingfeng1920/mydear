@@ -1,4 +1,4 @@
-import { useImperativeHandle, useState } from "react";
+import { useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import { assetUrl } from "../../shared/assetUrl.js";
 import { numberClips, numberRanges, numbersInRange } from "../shared/number-range/numbers.js";
 import { PracticeLayout, PracticeOptions } from "../shared/PracticeLayout.jsx";
@@ -12,6 +12,11 @@ const fruit = [
   { name: "橙子", image: "vocabulary/orange.webp", board: "orange" },
   { name: "草莓", image: "vocabulary/strawberry.webp", board: "berry" },
 ];
+
+function fruitPosition(image) {
+  const { left, top, width, height } = image.getBoundingClientRect();
+  return { x: left + width / 2 + window.scrollX, y: top + height / 2 + window.scrollY, width };
+}
 
 function createRounds(range, firstFruit) {
   const values = numbersInRange(range);
@@ -31,6 +36,8 @@ export default function OrchardCountingGame({ ref, narrator, ...navigation }) {
   const [answered, setAnswered] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [firstFruit, setFirstFruit] = useState(0);
+  const basket = useRef(null);
+  const flight = useRef(null);
   const { total, type, options } = rounds[round];
   const allPicked = picked.length === total;
   const complete = answered && round === rounds.length - 1;
@@ -41,6 +48,22 @@ export default function OrchardCountingGame({ ref, narrator, ...navigation }) {
       if (picked.length) narrator.speak([numberClips[picked.length]]);
     },
   }));
+
+  useLayoutEffect(() => {
+    const origin = flight.current;
+    flight.current = null;
+    if (!origin) return;
+    const harvestedFruit = basket.current.querySelector(`[data-picked="${origin.index}"]`);
+    if (!harvestedFruit) return;
+    const target = fruitPosition(harvestedFruit);
+    const x = origin.x - target.x;
+    const y = origin.y - target.y;
+    harvestedFruit.animate?.([
+      { transform: `translate(${x}px, ${y}px) scale(${origin.width / target.width})` },
+      { transform: `translate(${x / 3 + 9}px, ${y / 3}px) rotate(12deg)` },
+      { transform: "translate(0, 0) rotate(0)" },
+    ], { duration: 410, easing: "ease-in" });
+  }, [picked]);
 
   function resetPicking() {
     setPicked([]);
@@ -58,8 +81,11 @@ export default function OrchardCountingGame({ ref, narrator, ...navigation }) {
     resetPicking();
   }
 
-  function pick(index) {
+  function pick(index, button) {
     if (picked.includes(index)) return;
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      flight.current = { index, ...fruitPosition(button.firstElementChild) };
+    }
     const nextPicked = [...picked, index];
     setPicked(nextPicked);
     setFeedback(nextPicked.length === total ? "都摘到了。篮子里一共有几个？" : "");
@@ -98,12 +124,13 @@ export default function OrchardCountingGame({ ref, narrator, ...navigation }) {
         onChange={(next) => next !== range.id && restart(ranges.find(({ id }) => id === next))}
       />
       <div className="orchard-picking" data-fruit={type.board} role="group" aria-label={`待摘${type.name}`}>
+        <img className="orchard-leaves" src={assetUrl("game-scene/orchard-leaves.webp")} alt="" draggable={false} />
         {Array.from({ length: total }, (_, index) => (
           <button
             key={index}
             type="button"
             className="orchard-fruit"
-            onClick={() => pick(index)}
+            onClick={(event) => pick(index, event.currentTarget)}
             aria-disabled={picked.includes(index)}
             aria-label={`第 ${index + 1} 个${type.name}${picked.includes(index) ? "，已摘下" : ""}`}
           >
@@ -111,10 +138,10 @@ export default function OrchardCountingGame({ ref, narrator, ...navigation }) {
           </button>
         ))}
       </div>
-      <div className="orchard-basket" role="group" aria-label={`篮子里已有 ${picked.length} 个${type.name}`}>
-        <span aria-hidden="true">🧺</span>
+      <div className="orchard-basket" ref={basket} role="group" aria-label={`篮子里已有 ${picked.length} 个${type.name}`}>
+        <img className="orchard-basket-art" src={assetUrl("game-scene/orchard-basket.webp")} alt="" draggable={false} />
         <div className="orchard-harvest" aria-hidden="true">
-          {picked.map((index) => <img key={index} src={image} alt="" draggable={false} />)}
+          {picked.map((index) => <img key={index} data-picked={index} src={image} alt="" draggable={false} />)}
         </div>
       </div>
       <div className="orchard-answers" role="group" aria-label="选择总数">

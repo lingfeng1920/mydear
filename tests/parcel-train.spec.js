@@ -24,20 +24,36 @@ test("小车送包裹在无 WebGL 的窄屏离线环境中可示范、纠错、�
     };
   });
   await context.setOffline(true);
-  await page.setViewportSize({ width: 320, height: 760 });
+  await page.setViewportSize({ width: 280, height: 760 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(cargoPage);
 
   await expect(page.locator(".cargo-yard")).toHaveAttribute("data-renderer", "2d");
   await expect(page.locator(".yard-flat .yard-parcel")).toHaveCount(1);
+  const art = await page.locator(".yard-flat img").evaluateAll(async (images) => Promise.all(images.map(async (image) => {
+    await image.decode();
+    return new URL(image.src).pathname.split("/").at(-1);
+  })));
+  expect(art).toEqual(["cargo-wagon.webp", "cargo-parcel.webp", "cargo-wagon.webp"]);
   await expect(page.locator(".game-page")).toHaveCSS("background-image", /cargo-station\.webp/);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(280);
   await page.getByRole("button", { name: "声音", exact: true }).press("Enter");
   await load(page, "green");
   await expect(page.locator("#practice")).toBeFocused();
   await page.locator("#practice").press("Enter");
 
-  await load(page, "green", 2);
+  await load(page, "green", 5);
+  const greenParcels = page.locator('.yard-flat-wagon[data-wagon="green"] .yard-parcel');
+  await expect(greenParcels).toHaveCount(5);
+  expect(await greenParcels.evaluateAll((parcels) => {
+    const boxes = parcels.map((parcel) => parcel.getBoundingClientRect());
+    return boxes.every((box, index) => box.width > 12 && box.top === boxes[0].top
+      && (!index || boxes[index - 1].right <= box.left));
+  })).toBe(true);
+  await expect(page.locator("#load-gold")).toBeDisabled();
+  for (let index = 0; index < 3; index += 1) {
+    await page.locator("#unload-green").press("Enter");
+  }
   await page.locator("#check-cargo").press("Enter");
   await expect(page.getByRole("group", { name: "绿车厢" })).toContainText("多了 1 件");
   await expect(page.getByRole("group", { name: "黄车厢" })).toContainText("还差 1 件");
@@ -96,6 +112,7 @@ test("真实 WebGL 渲染包裹，失去图形上下文时继续用平面车厢"
     await expect(yard).toHaveAttribute("data-renderer", "2d");
     await expect(page.locator(".yard-canvas")).toHaveCount(0);
     await expect(page.locator(".yard-flat .yard-parcel")).toHaveCount(2);
+    await expect(page.locator(".yard-flat .yard-wagon-art")).toHaveCount(2);
 
     await page.locator("#practice").press("Enter");
     await load(page, "green");
@@ -131,7 +148,7 @@ test("真实 WebGL 渲染包裹，失去图形上下文时继续用平面车厢"
         let count = 0;
         for (let offset = 0; offset < pixels.length; offset += 4) {
           const [red, green, blue] = pixels.subarray(offset, offset + 3);
-          if (green > red + 21 && green > blue + 12) count += 1;
+          if (green < 175 && green > red + 10 && green > blue + 14) count += 1;
         }
         return count;
       }, image);

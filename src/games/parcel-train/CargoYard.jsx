@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { assetUrl } from "../../shared/assetUrl.js";
 import { capacity, wagons } from "./cargo.js";
 import { loadSceneRenderer } from "../shared/loadSceneRenderers.js";
 
@@ -11,7 +12,7 @@ export function CargoYard({ loaded, targets, demo, locked, checking, departing, 
 
   useEffect(() => {
     let active = true;
-    loadSceneRenderer("createCargoScene").then((createScene) => {
+    loadSceneRenderer("prepareCargoScene").then((prepareScene) => active && prepareScene?.()).then((createScene) => {
       if (!active || !createScene) return;
       const renderer = createScene(host.current, currentSceneState.current, () => {
         scene.current = null;
@@ -19,6 +20,8 @@ export function CargoYard({ loaded, targets, demo, locked, checking, departing, 
       });
       scene.current = renderer;
       setIs3D(Boolean(renderer));
+    }, () => {
+      // The illustrated flat yard remains usable if the WebGL artwork cannot load.
     });
     return () => {
       active = false;
@@ -43,8 +46,11 @@ export function CargoYard({ loaded, targets, demo, locked, checking, departing, 
           <div className="yard-flat">
             {wagons.map(({ id }, index) => (
               <div className="yard-flat-wagon" data-wagon={id} key={id}>
-                <div className="yard-flat-bed">
-                  {Array.from({ length: loaded[index] }, (_, parcel) => <span className="yard-parcel" key={parcel} />)}
+                <img className="yard-wagon-art" src={assetUrl("game-scene/cargo-wagon.webp")} alt="" draggable={false} />
+                <div className="yard-flat-bed" style={{ "--wagon-capacity": capacity }}>
+                  {Array.from({ length: loaded[index] }, (_, parcel) => (
+                    <img className="yard-parcel" key={parcel} src={assetUrl("game-scene/cargo-parcel.webp")} alt="" draggable={false} />
+                  ))}
                 </div>
               </div>
             ))}

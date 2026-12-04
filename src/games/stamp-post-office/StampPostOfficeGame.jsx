@@ -1,4 +1,5 @@
 import { useImperativeHandle } from "react";
+import { assetUrl } from "../../shared/assetUrl.js";
 import { DeliveryFlight, GameButton, GameHeading, ListenButton, PostOfficeLayout } from "../shared/PostOfficeLayout.jsx";
 import { RangePicker } from "../shared/number-range/RangePicker.jsx";
 import { numberClips, numberRanges, numbersInRange } from "../shared/number-range/numbers.js";
@@ -13,6 +14,12 @@ const decks = [
 ];
 const nextDeck = cycleDecks(decks);
 const beginnerRange = numberRanges[0];
+const stampAnimals = ["fox", "rabbit", "squirrel"];
+
+function StampPicture({ id }) {
+  const animal = stampAnimals[id % stampAnimals.length];
+  return <img className="postmark" src={assetUrl(`vocabulary/${animal}.webp`)} alt="" draggable={false} />;
+}
 
 function roundsForRange(range) {
   if (range === beginnerRange) return decks[0];
@@ -97,7 +104,7 @@ function MathActivity({ game, onAddStamp, onRemoveStamp, onCheck, onPractice, on
                 disabled={demo || answered}
                 onClick={() => onRemoveStamp(id)}
               >
-                <span className="postmark" aria-hidden="true">🍃</span>
+                <StampPicture id={id} />
                 <span className="stamp-number" aria-hidden="true">{position + 1}</span>
               </button>
             );
@@ -119,7 +126,7 @@ function MathActivity({ game, onAddStamp, onRemoveStamp, onCheck, onPractice, on
               disabled={used || answered}
               onClick={() => onAddStamp(id)}
             >
-              <span aria-hidden="true">{used ? "·" : "🍃"}</span>
+              {used ? <span aria-hidden="true">·</span> : <StampPicture id={id} />}
             </button>
           );
         })}

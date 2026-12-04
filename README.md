@@ -1,6 +1,8 @@
 # 森林邮局 · Forest Post Office
 
-森林邮局是一个面向 3–5 岁儿童的学前游戏原型。孩子跟着小狐狸听英文、数邮票和信件，帮森林邮局完成送信与送礼任务。
+森林邮局是一个面向 3–5 岁儿童的学前游戏。孩子可以跟着小狐狸听英语、练习点数和加减，也可以去森林工坊拼图、描画，或打开一本有旁白的故事书。
+
+[在线试玩森林邮局](http://116.62.211.40/mydear/) · [打开森林工坊](http://116.62.211.40/mydear/#/explore) · [打开故事书架](http://116.62.211.40/mydear/#/storybook)
 
 ![森林邮局插画](public/assets/forest-post.webp)
 
@@ -22,13 +24,13 @@
 | 森林工坊 | 邮票描画室 | 给图形、A–J 和 0–9 选颜色，沿着彩色小点描画 |
 | 故事书 | 小狐狸的晚安信和四本经典寓言 | 听小狐狸送信的故事，或逐页读《龟兔赛跑》《乌鸦喝水》《狮子和小老鼠》《北风和太阳》 |
 
-送信、送礼、贴邮票和交通玩法提供操作示范。小车送包裹和小飞机送信使用 Three.js 显示立体场景，无 WebGL 2 时使用相同规则的平面画面。小飞机有 20 关，地图从 4×4 扩至 6×6，逐步加入水域、取信和最多四站的顺序投递。可以点相邻格，也可以用方向键飞行。两款游戏共用随离线版分发的渲染器，进到任一款时才加载。语音可以重听，英语送信和送礼关静音时提供图片提示。网页使用本地插画和音频，无需注册或开通在线语音服务。
+小游戏和绘本使用随构建分发的插画和音频。打开离线版也能玩，不需要注册账号。送信、送礼、贴邮票和交通游戏带操作示范。部分游戏提供「重听」按钮，英语送信和送礼关在静音时会提供图片提示。
 
-英语示范页可以切换词组。点词卡会播放发音和动作，练完可以重玩或换词组。系统启用减少动态效果时，词卡显示静态插画。
+英语示范页可以切换词组。点词卡会播放发音和动作，练完可以重玩或换词组。贴邮票、按数字分信、数字找朋友和数数果园按 1–3、4–6 或 7–10 分组。数量较多时，每行最多放五个。分信时可以任意顺序逐封点数，每封只计一次。数数果园可逐个摘果，再选出篮子里的总数。
 
-贴邮票和按数字分信可选择 1–3、4–6 或 7–10。大数量按每行五个排列。分信时可以任意顺序逐封点数，每封只计一次。
+小飞机有 20 关，地图从 4×4 扩至 6×6，逐步加入水域、取信和最多四站的顺序投递。可以点击相邻格，也可以用方向键飞行。小飞机和小车使用 Three.js，平面和 3D 画面共用飞机、车厢等道具插画。WebGL 2 不可用时，仍可用平面画面继续玩。
 
-经典寓言每本四页，支持触屏按钮和左右方向键翻页。每页有插画、中文正文和离线旁白，最后一页有一道亲子共读问题。原作和素材来源见[故事书来源](public/assets/stories/SOURCES.md)。
+《小狐狸送出最后一封晚安信》的场景会随旁白变化，支持暂停和重听。四本寓言各有四页，可以用触屏按钮或左右方向键翻页。每页有插画、中文正文和旁白，最后一页有一道亲子共读问题。系统启用减少动态效果时，词卡和睡前故事使用静态画面。原作和素材来源见[故事书来源](public/assets/stories/SOURCES.md)。
 
 ## 游戏截图
 
@@ -38,15 +40,35 @@
 | --- | --- |
 | [![英语送信游戏的池塘朋友词组，展示鸭子、青蛙、鱼和乌龟的中英词卡](docs/screenshots/english-post-office.webp)](docs/screenshots/english-post-office.webp) | [![送礼物游戏的玩具箱词组，展示风筝、火车、鼓和帆船的中英词卡](docs/screenshots/animal-gifts.webp)](docs/screenshots/animal-gifts.webp) |
 
+| 字母找朋友 |
+| --- |
+| [![字母卡分为大写和小写两组](docs/screenshots/letter-match.webp)](docs/screenshots/letter-match.webp) |
+
 ### 学数学
 
 | 邮局游戏 | 按数字分信 |
 | --- | --- |
-| [![贴邮票游戏的 10 张邮票关卡，已贴 7 张并点亮对应计数点](docs/screenshots/stamp-post-office.webp)](docs/screenshots/stamp-post-office.webp) | [![分信游戏的桌面上有 10 封信，已点数的信带编号，下方有 9 号和 10 号邮袋](docs/screenshots/mail-sorting.webp)](docs/screenshots/mail-sorting.webp) |
+| [![贴邮票的木托盘和纸信封，信封上已贴好一张邮票](docs/screenshots/stamp-post-office.webp)](docs/screenshots/stamp-post-office.webp) | [![按数字分信游戏中的信件和带号码的布邮袋](docs/screenshots/mail-sorting.webp)](docs/screenshots/mail-sorting.webp) |
 
 | 小车送包裹 | 小飞机送信 |
 | --- | --- |
-| [![小车游戏的立体货场里，绿车厢和黄车厢各装有一件包裹](docs/screenshots/parcel-train.webp)](docs/screenshots/parcel-train.webp) | [![小飞机在立体地图上飞向邮筒，相邻可飞格已标示](docs/screenshots/air-mail.webp)](docs/screenshots/air-mail.webp) |
+| [![小车游戏的立体货场和装上包裹的绿色车厢](docs/screenshots/parcel-train.webp)](docs/screenshots/parcel-train.webp) | [![新版立体飞行地图上的小飞机、树林和投递邮筒](docs/screenshots/air-mail.webp)](docs/screenshots/air-mail.webp) |
+
+| 萤火虫邮路 | 数字找朋友 | 数数果园 |
+| --- | --- | --- |
+| [![草丛和灯笼里的萤火虫](docs/screenshots/firefly-mail.webp)](docs/screenshots/firefly-mail.webp) | [![数字邮票与带圆点的信袋](docs/screenshots/number-match.webp)](docs/screenshots/number-match.webp) | [![果树上的苹果和装了水果的藤编篮子](docs/screenshots/orchard-counting.webp)](docs/screenshots/orchard-counting.webp) |
+
+### 森林工坊
+
+| 森林拼图 | 邮票描画室 |
+| --- | --- |
+| [![河边邮站的拼图原图、拼板和待选拼片](docs/screenshots/forest-puzzle.webp)](docs/screenshots/forest-puzzle.webp) | [![邮票描画室中的调色板和正在描画的字母 A](docs/screenshots/colour-it.webp)](docs/screenshots/colour-it.webp) |
+
+### 故事书
+
+| 故事书架 | 寓言绘本 |
+| --- | --- |
+| [![故事书架上的晚安信与四本寓言封面](docs/screenshots/story-shelf.webp)](docs/screenshots/story-shelf.webp) | [![乌鸦喝水的插画、正文、旁白和翻页按钮](docs/screenshots/picture-book.webp)](docs/screenshots/picture-book.webp) |
 
 ## 本地运行
 
@@ -59,7 +81,7 @@ npm ci
 npm run dev
 ```
 
-打开终端显示的本地地址。生成静态构建并预览：
+打开终端显示的本地地址。用下面的命令生成静态构建并预览。
 
 ```bash
 npm run build
@@ -67,6 +89,12 @@ npm run preview
 ```
 
 构建完成后也可以直接用浏览器打开 `dist/index.html`。复制构建版时请保留整个 `dist/` 目录，以便一起带上脚本、插画、语音和许可说明。
+
+## 静态部署
+
+在项目根目录运行 `npm ci` 和 `npm run build`，将 `dist/` 内的文件完整发布到静态站点目录。构建使用相对资源路径和 `#/…` 路由，可以部署在域名根路径或 `/mydear/` 这样的子目录。用子目录访问时保留末尾的 `/`，让浏览器正确解析资源路径。
+
+`npm run build` 会同时生成页面主包和 `dist/assets/cargo-renderer.js`。小车、小飞机和睡前故事按需加载同一个渲染器，其中车厢、飞机等道具的 3D 纹理已随构建打包。静态服务可以让 `assets/cargo-renderer.js` 在复用缓存前重新验证。若要长期缓存渲染器，请给文件路径加上版本，并同步更新页面主包中动态加载渲染器的地址。
 
 ## 浏览器冒烟测试
 
@@ -76,7 +104,7 @@ npm run build
 npm test
 ```
 
-测试覆盖小游戏的操作、键盘、离线素材、音频切换和减少动态效果，也验证拼图吸附、描画手势，以及装车和飞行关的 WebGL 渲染与平面切换。GitHub Actions 会运行同一套测试。
+测试覆盖手机窄屏、触控、键盘、离线素材、旁白播放和减少动态效果，也验证两种交通游戏的 WebGL 渲染及故障回退、拼图吸附、描画手势和绘本翻页。GitHub Actions 会运行同一套测试。
 
 ## 项目结构
 
@@ -89,9 +117,17 @@ npm test
 | `src/games/animal-gifts/` | 给小动物送礼物，负责发音、图片匹配和礼物反馈 |
 | `src/games/parcel-train/` | 小车送包裹，负责分装、计数、Three.js 车厢和平面显示 |
 | `src/games/air-mail/` | 小飞机送信，负责路线、投递顺序和 3D 飞行地图 |
-| `src/games/shared/` | 邮局游戏共用的界面、反馈动画和焦点恢复 |
+| `src/games/firefly-mail/` | 萤火虫邮路，负责分级加减法和解锁进度 |
+| `src/games/item-match/` | 字母、数字两种配对练习，共用配对逻辑 |
+| `src/games/orchard-counting/` | 数数果园，负责采摘、点数和选总数 |
+| `src/games/forest-puzzle/` | 森林拼图，负责选画、分块和拖放吸附 |
+| `src/games/colour-it/` | 邮票描画室，负责描画模板、笔画与配色 |
+| `src/games/shared/` | 共用界面、题组、渲染器加载、道具纹理和焦点恢复 |
 | `src/shared/` | 跨模块使用的 UI、语音服务和素材地址工具 |
+| `src/stories/` | 书架、绘本阅读器、睡前故事和书目配置 |
 | `public/assets/` | 随静态构建分发的插画和语音 |
+| `tests/` | Playwright 浏览器用例 |
+| `docs/` | 游戏截图、产品说明和后续玩法规划 |
 
 ## 添加游戏
 

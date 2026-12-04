@@ -1,98 +1,73 @@
 import {
-  BoxGeometry, ConeGeometry, CylinderGeometry, DirectionalLight, Group, HemisphereLight,
-  Mesh, MeshStandardMaterial, OrthographicCamera, Scene, SphereGeometry, Vector3, WebGLRenderer,
+  BoxGeometry, DirectionalLight, Group, HemisphereLight, Mesh, MeshStandardMaterial,
+  OrthographicCamera, PlaneGeometry, Scene, Vector3, WebGLRenderer,
 } from "three";
+import airplane from "/assets/game-scene/flight-plane.webp?inline";
+import mailbox from "/assets/game-scene/flight-mailbox.webp?inline";
+import trees from "/assets/game-scene/flight-trees.webp?inline";
+import pond from "/assets/game-scene/flight-pond.webp?inline";
+import envelopeArt from "/assets/game-scene/stamp-envelope.webp?inline";
+import { loadSceneArt, sceneArtMaterial } from "../shared/sceneArt.js";
+import { createFlightQueue } from "./flightQueue.js";
 import { isBlocked, isMailbox, routes } from "./routes.js";
 
 const largestBoard = Math.max(...routes.map(({ size }) => size));
 const cameraHeight = 8;
 const cameraDepth = 5;
 const depthScale = Math.hypot(cameraHeight, cameraDepth) / cameraHeight;
-const flightDuration = 240;
+const flightDuration = 420;
 
 function tileCenter(index, size) {
   const center = (size - 1) / 2;
   return new Vector3(index % size - center, 0, (Math.floor(index / size) - center) * depthScale);
 }
 
-function buildMap(scene) {
+function buildMap(scene, camera, art) {
   const materials = new Map();
-  const geometries = new Set();
+  const illustrations = Object.fromEntries(Object.entries(art).map(([name, image]) => [name, sceneArtMaterial(image)]));
+  const pad = new BoxGeometry(.94, .14, 1.06);
+  const cutout = new PlaneGeometry(1, 1);
 
-  function part(parent, geometry, color, x, y, z) {
+  function ground(parent, color) {
     if (!materials.has(color)) materials.set(color, new MeshStandardMaterial({ color, roughness: .76 }));
-    geometries.add(geometry);
-    const mesh = new Mesh(geometry, materials.get(color));
-    mesh.position.set(x, y, z);
+    const mesh = new Mesh(pad, materials.get(color));
+    mesh.position.y = -.08;
+    parent.add(mesh);
+  }
+
+  function marker(parent, name, width, height, y, z = 0) {
+    const mesh = new Mesh(cutout, illustrations[name]);
+    mesh.position.set(0, y, z);
+    mesh.scale.set(width, height, 1);
+    mesh.quaternion.copy(camera.quaternion);
     parent.add(mesh);
     return mesh;
   }
 
-  function box(parent, size, color, x = 0, y = 0, z = 0) {
-    return part(parent, new BoxGeometry(...size), color, x, y, z);
-  }
-
-  const pad = new BoxGeometry(.94, .14, 1.06);
-  const bark = new CylinderGeometry(.044, .063, .21, 7);
-  const bough = new ConeGeometry(.2, .43, 7);
-  const stone = new SphereGeometry(.07, 7, 5);
-  const stationRoof = new CylinderGeometry(.17, .17, .32, 16);
-  const ripple = new BoxGeometry(.23, .018, .035);
   const map = Array.from({ length: largestBoard ** 2 }, (_, index) => {
     const tile = new Group();
     scene.add(tile);
 
     const grass = new Group();
     const path = new Group();
-    const station = new Group();
-    const envelope = new Group();
     const water = new Group();
-    tile.add(grass, path, station, envelope, water);
-
-    part(grass, pad, index % 2 ? 0x76a37b : 0x84ae7d, 0, -.08, 0);
-    for (const [x, z, scale] of [[-.18, -.12, 1], [.19, .10, .76]]) {
-      const tree = new Group();
-      tree.position.set(x, 0, z);
-      tree.scale.setScalar(scale);
-      grass.add(tree);
-      part(tree, bark, 0x795d44, 0, .09, 0);
-      part(tree, bough, 0x32684f, 0, .32, 0);
-      part(tree, bough, 0x519665, 0, .48, 0).scale.setScalar(.8);
-    }
-    part(grass, stone, 0xe5c58a, -.31, .015, .3).scale.y = .5;
-    part(path, pad, index % 2 ? 0xe7c78d : 0xf0d5a1, 0, -.08, 0);
-    part(path, stone, 0xb2986f, 0, .008, 0).scale.set(.7, .18, .7);
-
-    part(water, pad, index % 2 ? 0x579db3 : 0x67a9bc, 0, -.08, 0);
-    part(water, ripple, 0xa5d7de, -.16, .003, -.22);
-    part(water, ripple, 0x91c9d4, .16, .003, .15);
-    part(water, ripple, 0x91c9d4, .07, .003, -.12).scale.x = .58;
-
-    station.position.z = .12;
-    box(station, [.16, .22, .15], 0x815443, 0, .10);
-    box(station, [.44, .25, .31], 0xaf482b, 0, .27);
-    part(station, stationRoof, 0xc35835, 0, .38, 0).rotation.z = Math.PI / 2;
-    box(station, [.23, .075, .016], 0x5a302d, 0, .36, .158);
-    box(station, [.2, .056, .024], 0xfff3ca, 0, .26, .16);
-
-    box(envelope, [.49, .035, .28], 0xfff6d3, 0, .065);
-    box(envelope, [.18, .009, .024], 0xae654f, -.076, .085, .025);
-    box(envelope, [.075, .009, .075], 0xdc8653, .137, .087, -.057);
-    envelope.rotation.y = -.16;
+    tile.add(grass, path, water);
+    ground(grass, index % 2 ? 0x76a37b : 0x84ae7d);
+    ground(path, index % 2 ? 0xe7c78d : 0xf0d5a1);
+    ground(water, index % 2 ? 0x579db3 : 0x67a9bc);
+    marker(grass, "trees", .82, .82, .25, .10);
+    marker(water, "pond", .85, .85, .17, .14);
+    const station = marker(tile, "mailbox", .73, .73, .25, .12);
+    const envelope = marker(tile, "envelope", .62, .28, .18, .13);
     return { group: tile, grass, path, station, envelope, water };
   });
 
   const plane = new Group();
   scene.add(plane);
-  const body = part(plane, new SphereGeometry(1, 18, 12), 0xfff2ce, 0, 0, 0);
-  body.scale.set(.101, .1, .34);
-  const cockpit = part(plane, new SphereGeometry(1, 12, 8), 0x317685, 0, .068, -.08);
-  cockpit.scale.set(.081, .074, .108);
-  box(plane, [.61, .055, .21], 0xde6037, 0, .015, -.035);
-  box(plane, [.30, .045, .105], 0xde6037, 0, .04, .24);
-  box(plane, [.049, .11, .11], 0xe68a40, 0, .09, .237);
-  part(plane, new SphereGeometry(.071, 10, 8), 0xd65232, 0, 0, -.295);
-  box(plane, [.26, .033, .025], 0x71493f, 0, 0, -.354).rotation.z = .23;
+  const aircraft = marker(plane, "airplane", .88, .88, 0);
+  aircraft.rotation.set(-Math.PI / 2, 0, 0);
+  aircraft.renderOrder = 1;
+  illustrations.airplane.depthTest = false;
 
   function setTiles({ route, visited }, layoutChanged = false) {
     const taken = route.stops.slice(0, visited);
@@ -112,13 +87,23 @@ function buildMap(scene) {
   return {
     plane, setTiles,
     dispose() {
-      for (const geometry of geometries) geometry.dispose();
+      pad.dispose();
+      cutout.dispose();
       for (const material of materials.values()) material.dispose();
+      for (const material of Object.values(illustrations)) {
+        material.map.dispose();
+        material.dispose();
+      }
     },
   };
 }
 
-export function createFlightScene(host, initial, onUnavailable) {
+export async function prepareFlightScene() {
+  const art = await loadSceneArt({ airplane, mailbox, trees, pond, envelope: envelopeArt });
+  return (host, initial, onUnavailable) => createFlightScene(host, initial, onUnavailable, art);
+}
+
+function createFlightScene(host, initial, onUnavailable, art) {
   const canvas = document.createElement("canvas");
   let renderer;
   try {
@@ -143,11 +128,12 @@ export function createFlightScene(host, initial, onUnavailable) {
   const sunlight = new DirectionalLight(0xffe1ba, 2.35);
   sunlight.position.set(-5, 7, 4);
   scene.add(sunlight);
-  const { plane, setTiles, dispose: disposeMap } = buildMap(scene);
+  const { plane, setTiles, dispose: disposeMap } = buildMap(scene, camera, art);
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let state = initial;
   let frameId = 0;
   let disposed = false;
+  const flight = createFlightQueue(animateTo);
 
   function planePosition(index) {
     const target = tileCenter(index, state.route.size);
@@ -166,8 +152,10 @@ export function createFlightScene(host, initial, onUnavailable) {
   }
 
   function snap() {
+    flight.clear();
     stopMotion();
     plane.position.copy(planePosition(state.position));
+    plane.rotation.set(0, -state.bearing, 0);
     render();
   }
 
@@ -177,31 +165,37 @@ export function createFlightScene(host, initial, onUnavailable) {
     if (previous.route !== state.route) {
       setTiles(state, true);
       frameBoard(state.route.size);
-      plane.rotation.y = -Math.PI / 2;
       snap();
       return;
     }
     if (previous.visited !== state.visited) setTiles(state);
     if (previous.position === state.position) return;
 
-    const before = planePosition(previous.position);
-    const target = planePosition(state.position);
-    plane.rotation.y = Math.atan2(before.x - target.x, before.z - target.z);
-    if (motion.matches) {
-      snap();
-      return;
-    }
+    if (motion.matches) snap();
+    else flight.move(state);
+  }
 
-    // Finish an interrupted hop on its tile before starting the next one.
-    const from = frameId ? before : plane.position.clone();
+  function animateTo(next, finished) {
+    const from = plane.position.clone();
+    const target = planePosition(next.position);
+    const { y: yaw, z: roll } = plane.rotation;
+    const headingChange = -next.bearing - yaw;
+    const turn = Math.atan2(Math.sin(headingChange), Math.cos(headingChange));
+    const bank = Math.max(-.18, Math.min(.18, turn * .12));
     stopMotion();
     const start = performance.now();
     function animate(time) {
       const progress = Math.min(1, Math.max(0, (time - start) / flightDuration));
-      plane.position.lerpVectors(from, target, 1 - (1 - progress) ** 2);
-      plane.position.y += Math.sin(progress * Math.PI) * .12;
+      const remaining = 1 - progress;
+      plane.position.lerpVectors(from, target, 1 - remaining ** 2);
+      plane.rotation.y = yaw + turn * (1 - remaining ** 3);
+      plane.rotation.z = roll * remaining + bank * Math.sin(progress * Math.PI);
       render();
-      frameId = progress < 1 ? requestAnimationFrame(animate) : 0;
+      if (progress < 1) frameId = requestAnimationFrame(animate);
+      else {
+        frameId = 0;
+        finished();
+      }
     }
     frameId = requestAnimationFrame(animate);
   }
@@ -223,6 +217,7 @@ export function createFlightScene(host, initial, onUnavailable) {
   function dispose(lost = false) {
     if (disposed) return;
     disposed = true;
+    flight.clear();
     stopMotion();
     observer.disconnect();
     motion.removeEventListener("change", snap);
@@ -235,7 +230,7 @@ export function createFlightScene(host, initial, onUnavailable) {
 
   try {
     host.append(canvas);
-    plane.rotation.y = -Math.PI / 2;
+    plane.rotation.y = -state.bearing;
     plane.position.copy(planePosition(initial.position));
     setTiles(initial, true);
     frameBoard(initial.route.size);

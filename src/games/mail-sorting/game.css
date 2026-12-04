@@ -5,8 +5,9 @@
 :where(.mail-sorting) .game-heading { text-wrap: balance; }
 :where(.mail-sorting) .sorting-letters {
   --letter-width: clamp(44px, 12vw, 58px);
-  --letter-gap: clamp(5px, 2vw, 12px);
+  --letter-gap: clamp(3px, 1.7vw, 12px);
   --letter-row-height: 65px;
+  position: relative;
   display: grid;
   grid-template-columns: repeat(var(--letter-columns), var(--letter-width));
   grid-auto-rows: var(--letter-row-height);
@@ -65,38 +66,37 @@
 }
 :where(.mail-sorting) .sorting-bags {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 140px));
+  grid-template-columns: repeat(2, minmax(0, 144px));
   justify-content: center;
   gap: clamp(12px, 4vw, 27px);
-  margin: 22px auto 0;
+  margin: 15px auto 0;
 }
 :where(.mail-sorting) .sorting-bag {
   position: relative;
-  min-height: 108px;
-  display: grid;
-  place-items: center;
-  padding: 12px;
-  border: 2px solid #c9a37e;
-  border-radius: 25px 25px 34px 34px;
-  color: #774621;
-  background: #efd7b1;
-  box-shadow: inset 0 8px #e8c79b, 0 4px #e9e0c8;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 32% 32% 22% 22%;
+  color: #583a1e;
+  background: url("/assets/game-scene/sorting-sack.webp") center / 100% 100% no-repeat;
 }
-:where(.mail-sorting) .sorting-bag:hover:not(:disabled) { border-color: #9a542d; }
+:where(.mail-sorting) .sorting-bag:hover:not(:disabled) { filter: brightness(1.08); }
+:where(.mail-sorting) .sorting-bag-opening {
+  position: absolute;
+  top: 9%;
+  left: 50%;
+}
+:where(.mail-sorting) :is(.sorting-bag-label, .bag-letters) {
+  position: absolute;
+  inset: 40% 20% 20%;
+}
 :where(.mail-sorting) .sorting-bag-label {
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 48px;
-  border: 1px dashed #ad8157;
-  border-radius: 9px;
-  background: #fff4dc;
-  font: 800 32px/1 var(--serif);
+  font: 850 clamp(29px, 8vw, 43px)/1 var(--serif);
 }
-:where(.mail-sorting) .sorting-bag.hint-target,
-:where(.mail-sorting) .sorting-bag.choice-confirmed {
-  border-color: var(--game-accent);
-  background: #f8dfb3;
+:where(.mail-sorting) .sorting-bag .choice-check {
+  inset: 18% 5% auto auto;
 }
 :where(.mail-sorting) .sorting-bag.hint-target:not(:focus-visible),
 :where(.mail-sorting) .sorting-bag.choice-confirmed {
@@ -125,31 +125,38 @@
 :where(.mail-sorting) .bag-letters {
   display: flex;
   flex-wrap: wrap;
+  align-content: center;
   justify-content: center;
-  gap: 6px;
+  gap: 3px;
   color: var(--game-accent);
 }
-:where(.mail-sorting) .bag-letters .icon { background: #fff4dc; }
+:where(.mail-sorting) .bag-letters .icon {
+  width: clamp(10px, 3.8vw, 17px);
+  height: clamp(9px, 3vw, 13px);
+  background: #fff4dc;
+}
+:where(.mail-sorting) .bag-letters .icon::after {
+  width: 75%;
+  height: auto;
+  aspect-ratio: 1;
+  top: -48%;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+}
 :where(.mail-sorting) .bag-letters.five-columns {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 17px));
-  gap: 4px;
-  width: 100%;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 :where(.mail-sorting) .bag-letters.five-columns .icon { width: 100%; min-width: 0; }
-:where(.mail-sorting) .sorting-letters.send-left { --sorting-flight-x: clamp(-84px, -12vw, -65px); }
-:where(.mail-sorting) .sorting-letters.send-right { --sorting-flight-x: clamp(65px, 12vw, 84px); }
-
 @media (prefers-reduced-motion: no-preference) {
-  :where(.mail-sorting) .sorting-letters:is(.send-left, .send-right) .sorting-letter {
+  :where(.mail-sorting) .sorting-letters.is-sending .sorting-letter {
     position: relative;
     z-index: 1;
     pointer-events: none;
+    transform-origin: center 17.5px;
     animation-name: sort-into-bag;
     animation-duration: 650ms;
     animation-timing-function: ease-in-out;
-    --flight-x: calc(var(--sorting-flight-x) + ((var(--letter-columns) - 1) / 2 - var(--letter-column)) * (var(--letter-width) + var(--letter-gap)));
-    --flight-y: calc(89px + (var(--letter-rows) - 1 - var(--letter-row)) * var(--letter-row-height));
   }
   :where(.mail-sorting) .choice-confirmed .bag-letters {
     animation: post-office-confirm var(--motion-feedback);
@@ -160,4 +167,8 @@
   from { transform: translate(0); opacity: 1; }
   60% { opacity: 1; }
   to { transform: translate(var(--flight-x), var(--flight-y)) scale(.42) rotate(10deg); opacity: 0; }
+}
+
+@media (max-width: 340px) {
+  .mail-sorting .game-surface { padding-inline: 8px; }
 }

@@ -1,4 +1,4 @@
-import { useImperativeHandle } from "react";
+import { useImperativeHandle, useLayoutEffect, useRef } from "react";
 import { Icon } from "../../shared/ui/components.jsx";
 import { GameButton, GameHeading, ListenButton, PostOfficeLayout } from "../shared/PostOfficeLayout.jsx";
 import { RangePicker } from "../shared/number-range/RangePicker.jsx";
@@ -60,9 +60,12 @@ export function playIntro(narrator) {
 
 export default function MailSortingGame({ ref, backHref, navigate, narrator, enableSound, announce }) {
   const [game, update] = useGameState(initialGame);
+  const letterTray = useRef(null);
+  const bagOpening = useRef(null);
   const demo = game.phase === "demo" || game.phase === "demo-done";
   const answered = game.phase === "correct" || game.phase === "demo-done";
   const round = demo ? demoRound : game.rounds[game.round];
+  const sending = answered && !round.compare;
   const lastRound = game.round === game.rounds.length - 1;
   const comparison = round.compare === "more" ? "多" : "少";
   const successHint = round.compare ? `这袋有 ${round.answer} 封信，信更${comparison}。`
@@ -78,6 +81,28 @@ export default function MailSortingGame({ ref, backHref, navigate, narrator, ena
   }
 
   useImperativeHandle(ref, () => ({ replay }));
+
+  useLayoutEffect(() => {
+    if (!sending) return;
+    const tray = letterTray.current;
+    const opening = bagOpening.current;
+    function updateFlightTargets() {
+      const source = tray.getBoundingClientRect();
+      const target = opening.getBoundingClientRect();
+      const offsets = Array.from(tray.children, (letter) => ({
+        letter,
+        x: target.left - source.left - letter.offsetLeft - letter.offsetWidth / 2,
+        y: target.top - source.top - letter.offsetTop - letter.firstElementChild.offsetHeight / 2,
+      }));
+      for (const { letter, x, y } of offsets) {
+        letter.style.setProperty("--flight-x", `${x}px`);
+        letter.style.setProperty("--flight-y", `${y}px`);
+      }
+    }
+    updateFlightTargets();
+    window.addEventListener("resize", updateFlightTargets);
+    return () => window.removeEventListener("resize", updateFlightTargets);
+  }, [sending]);
 
   function countLetter(index) {
     if (answered || game.phase === "complete" || round.compare || game.counted.includes(index)) return;
@@ -150,10 +175,11 @@ export default function MailSortingGame({ ref, backHref, navigate, narrator, ena
       {!round.compare && (
         <div
           key={demo ? "demo" : game.round}
-          className={`sorting-letters${answered ? round.options[0] === round.answer ? " send-left" : " send-right" : ""}`}
+          ref={letterTray}
+          className={`sorting-letters${sending ? " is-sending" : ""}`}
           role="group"
           aria-label={`${round.answer} 封信`}
-          style={{ "--letter-columns": Math.min(round.answer, 5), "--letter-rows": Math.ceil(round.answer / 5) }}
+          style={{ "--letter-columns": Math.min(round.answer, 5) }}
         >
           {Array.from({ length: round.answer }, (_, index) => {
             const count = game.counted.indexOf(index) + 1;
@@ -163,7 +189,7 @@ export default function MailSortingGame({ ref, backHref, navigate, narrator, ena
                 type="button"
                 id={`count-letter-${index + 1}`}
                 className={`sorting-letter${count ? " counted" : ""}`}
-                style={{ "--letter-index": index, "--letter-column": index % 5, "--letter-row": Math.floor(index / 5) }}
+                style={{ "--letter-index": index }}
                 aria-label={count ? `已数到第 ${count} 封信` : `点数位置 ${index + 1} 的信`}
                 aria-disabled={count ? true : undefined}
                 disabled={answered}
@@ -196,6 +222,7 @@ export default function MailSortingGame({ ref, backHref, navigate, narrator, ena
                   {Array.from({ length: number }, (_, index) => <Icon key={index} name="letter" />)}
                 </span>
               ) : <span className="sorting-bag-label" aria-hidden="true">{number}</span>}
+              <span className="sorting-bag-opening" ref={isAnswer ? bagOpening : undefined} aria-hidden="true" />
               {confirmed && <span className="choice-check" aria-hidden="true">✓</span>}
             </button>
           );

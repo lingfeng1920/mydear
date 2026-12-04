@@ -1,19 +1,37 @@
 import {
-  BoxGeometry, CylinderGeometry, DirectionalLight, Group, HemisphereLight, Mesh,
-  MeshStandardMaterial, OrthographicCamera, Scene, WebGLRenderer,
+  BoxGeometry, DirectionalLight, Group, HemisphereLight, Mesh,
+  MeshStandardMaterial, OrthographicCamera, PlaneGeometry, Scene, WebGLRenderer,
 } from "three";
+import wagonArt from "/assets/game-scene/cargo-wagon.webp?inline";
+import parcelArt from "/assets/game-scene/cargo-parcel.webp?inline";
+import { loadSceneArt, sceneArtMaterial } from "../shared/sceneArt.js";
 import { capacity } from "./cargo.js";
 
-const wagonColors = [0x508775, 0xbf743c];
 const boxPositions = [
   [-.84, .82, .15], [0, .82, .15], [.84, .82, .15], [-.42, 1.34, -.07], [.42, 1.34, -.07],
 ];
 const moveDuration = 320;
 const departureDuration = 620;
 
-function buildYard(scene) {
+function goldWagonArt(image) {
+  const canvas = document.createElement("canvas");
+  canvas.width = image.naturalWidth;
+  canvas.height = image.naturalHeight;
+  const context = canvas.getContext("2d");
+  context.drawImage(image, 0, 0);
+  context.globalCompositeOperation = "color";
+  context.fillStyle = "#be8840";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.globalCompositeOperation = "destination-in";
+  context.drawImage(image, 0, 0);
+  return canvas;
+}
+
+function buildYard(scene, camera, art) {
   const materials = new Map();
   const geometries = new Set();
+  const wagonMaterials = [sceneArtMaterial(art.wagon), sceneArtMaterial(art.goldWagon)];
+  const parcelMaterial = sceneArtMaterial(art.parcel);
 
   function mesh(parent, geometry, color, x, y, z) {
     let material = materials.get(color);
@@ -46,36 +64,26 @@ function buildYard(scene) {
   scene.add(train);
   box(train, [.46, .11, .13], 0x76614d, 0, .34, 0);
 
-  const wheel = new CylinderGeometry(.22, .22, .15, 18);
-  const axle = new CylinderGeometry(.078, .078, .163, 14);
-  const parcel = new BoxGeometry(.67, .48, .58);
-  const tape = new BoxGeometry(.13, .486, .585);
-  const label = new BoxGeometry(.18, .09, .009);
+  const wagonFace = new PlaneGeometry(2.98, .66);
+  const parcelFace = new PlaneGeometry(.67, .67);
+  geometries.add(wagonFace);
+  geometries.add(parcelFace);
 
-  const cargo = wagonColors.map((color, wagonIndex) => {
+  const cargo = wagonMaterials.map((material, wagonIndex) => {
     const wagon = new Group();
     wagon.position.x = wagonIndex === 0 ? -1.56 : 1.56;
     train.add(wagon);
-    box(wagon, [2.83, .20, 1.26], color, 0, .42, 0);
-    box(wagon, [2.69, .10, 1.13], 0xd8b386, 0, .55, 0);
-    box(wagon, [2.88, .25, .082], color, 0, .61, .58);
-    box(wagon, [2.88, .25, .065], color, 0, .61, -.58);
-    box(wagon, [.084, .25, 1.19], color, -1.37, .61, 0);
-    box(wagon, [.084, .25, 1.19], color, 1.37, .61, 0);
-    for (const x of [-.93, .93]) {
-      for (const z of [-.56, .56]) {
-        mesh(wagon, wheel, 0x36483f, x, .235, z).rotation.x = Math.PI / 2;
-        mesh(wagon, axle, 0xe6c18d, x, .235, z).rotation.x = Math.PI / 2;
-      }
-    }
+    box(wagon, [2.76, .065, 1.09], 0xd8b386, 0, .63, 0);
+    const side = new Mesh(wagonFace, material);
+    side.position.set(0, .36, .56);
+    wagon.add(side);
 
     return Array.from({ length: capacity }, (_, index) => {
       const parcelGroup = new Group();
       wagon.add(parcelGroup);
-      const color = index % 2 === 0 ? 0xebbd82 : 0xdba672;
-      mesh(parcelGroup, parcel, color, 0, 0, 0);
-      mesh(parcelGroup, tape, 0xf8dfaf, 0, 0, 0);
-      mesh(parcelGroup, label, 0xffefd1, -.15, .055, .293);
+      const parcel = new Mesh(parcelFace, parcelMaterial);
+      parcel.quaternion.copy(camera.quaternion);
+      parcelGroup.add(parcel);
       parcelGroup.position.set(...boxPositions[index]);
       parcelGroup.visible = false;
       return parcelGroup;
@@ -88,11 +96,21 @@ function buildYard(scene) {
     dispose() {
       for (const geometry of geometries) geometry.dispose();
       for (const material of materials.values()) material.dispose();
+      for (const material of [...wagonMaterials, parcelMaterial]) {
+        material.map.dispose();
+        material.dispose();
+      }
     },
   };
 }
 
-export function createCargoScene(host, initial, onUnavailable) {
+export async function prepareCargoScene() {
+  const art = await loadSceneArt({ wagon: wagonArt, parcel: parcelArt });
+  art.goldWagon = goldWagonArt(art.wagon);
+  return (host, initial, onUnavailable) => createCargoScene(host, initial, onUnavailable, art);
+}
+
+function createCargoScene(host, initial, onUnavailable, art) {
   const canvas = document.createElement("canvas");
   let renderer;
   try {
@@ -111,7 +129,7 @@ export function createCargoScene(host, initial, onUnavailable) {
   const sunshine = new DirectionalLight(0xffe0b6, 2.1);
   sunshine.position.set(-4, 7, 4);
   scene.add(sunshine);
-  const yard = buildYard(scene);
+  const yard = buildYard(scene, camera, art);
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const parcelMoves = new Map();
   const horizontalScale = Math.hypot(camera.position.x, camera.position.z) / camera.position.z;
@@ -130,7 +148,7 @@ export function createCargoScene(host, initial, onUnavailable) {
     departure = null;
     parcelMoves.clear();
     yard.train.position.x = 0;
-    yard.train.visible = true;
+    yard.train.visible = !state.departing || motion.matches;
     yard.cargo.forEach((row, wagon) => row.forEach((object, index) => {
       object.visible = index < state.loaded[wagon];
       object.position.set(...boxPositions[index]);

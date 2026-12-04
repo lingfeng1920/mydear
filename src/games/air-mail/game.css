@@ -8,6 +8,7 @@
 .air-mail .game-heading { font-size: clamp(29px, 5.4vw, 42px); }
 .air-mail .listen-row { margin-top: 10px; }
 .air-mail .air-board {
+  --air-grid-inset: 4.5%;
   position: relative;
   width: min(100%, calc(160px + var(--air-size) * 52px));
   container-type: inline-size;
@@ -25,7 +26,7 @@
 .air-mail .air-grid {
   display: grid;
   grid-template: repeat(var(--air-size), 1fr) / repeat(var(--air-size), 1fr);
-  padding: 4.5%;
+  padding: var(--air-grid-inset);
 }
 .air-mail .air-tile {
   position: relative;
@@ -42,6 +43,7 @@
   font: inherit;
 }
 .air-mail .air-tile:focus-visible { z-index: 1; outline: 3px solid #124e66; outline-offset: 2px; }
+.air-mail [data-renderer="2d"] .air-tile:focus-visible { z-index: auto; }
 .air-mail .air-tile:disabled { cursor: default; opacity: 1; }
 .air-mail [data-renderer="2d"] .air-tile {
   background: linear-gradient(#f6e5b8, #ffefc8);
@@ -67,9 +69,57 @@
 .air-mail .air-tile[data-current="true"] { border-style: dashed; border-color: #19676c; }
 .air-mail .air-tile[data-target="true"] { border-color: #ad4d26; }
 .air-mail .air-tile[data-target="true"][data-flyable="true"] { box-shadow: 0 0 0 2px var(--air-cream); }
-.air-mail .air-tile-art { font-size: clamp(18px, calc(65cqi / var(--air-size)), 44px); line-height: 1; }
+.air-mail .air-tile-art {
+  display: block;
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.air-mail .air-flat-flight {
+  position: absolute;
+  z-index: 1;
+  inset: var(--air-grid-inset);
+  pointer-events: none;
+}
+.air-mail .air-flat-plane {
+  display: grid;
+  place-items: center;
+  width: calc(100% / var(--air-size));
+  height: calc(100% / var(--air-size));
+  transform: translate(calc(var(--air-column) * 100%), calc(var(--air-row) * 100%));
+}
+.air-mail .air-flat-plane img {
+  display: block;
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+  transform: rotate(var(--air-bearing));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .air-mail .air-flat-plane { transition: transform 420ms cubic-bezier(.25, .55, .32, 1); }
+  .air-mail .air-flat-plane img { transition: transform 180ms ease-out; }
+}
+.air-mail .air-tile-direction {
+  display: grid;
+  place-items: center;
+  width: min(75%, 29px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #214e4d;
+  background: #fff9da;
+  font: 850 clamp(14px, calc(46cqi / var(--air-size)), 22px)/1 var(--sans);
+  pointer-events: none;
+}
+.air-mail .air-tile-art + .air-tile-direction {
+  position: absolute;
+  inset: auto auto 0 0;
+  width: min(52%, 23px);
+  font-size: clamp(10px, calc(27cqi / var(--air-size)), 16px);
+}
 .air-mail .air-tile-badge {
   position: absolute;
+  z-index: 2;
   right: 1px;
   top: 1px;
   display: grid;

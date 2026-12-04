@@ -18,7 +18,7 @@ export function playIntro(narrator) {
 
 function start(phase = "demo", round = 0) {
   const route = phase === "demo" ? demoRoute : routes[round];
-  return { phase, round, position: route.start, visited: 0, feedback: null };
+  return { phase, round, position: route.start, bearing: Math.PI / 2, visited: 0, feedback: null };
 }
 
 export default function AirMailGame({ ref, backHref, navigate, narrator, enableSound, announce }) {
@@ -64,7 +64,11 @@ export default function AirMailGame({ ref, backHref, navigate, narrator, enableS
     const reached = tile === target.tile;
     const visited = game.visited + Number(reached);
     const nextTarget = route.stops[visited];
-    const next = { ...game, position: tile, visited, feedback: null };
+    const horizontal = tile % boardSize - game.position % boardSize;
+    const heading = horizontal ? horizontal * Math.PI / 2 : tile > game.position ? Math.PI : 0;
+    const turn = heading - game.bearing;
+    const bearing = game.bearing + Math.atan2(Math.sin(turn), Math.cos(turn));
+    const next = { ...game, position: tile, bearing, visited, feedback: null };
     if (reached && !nextTarget) {
       update({ ...next, phase: demo ? "demo-done" : "correct" }, demo ? "practice" : "next");
       announce("送到啦！");
@@ -109,7 +113,7 @@ export default function AirMailGame({ ref, backHref, navigate, narrator, enableS
             hint={ready ? (demo ? "下一次轮到你规划路线。" : "小飞机到站了。") : game.feedback?.hint ?? target.hint}
           />
           <ListenButton onClick={replay} />
-          <FlightBoard route={route} position={game.position} visited={game.visited} locked={ready} onFly={fly} />
+          <FlightBoard route={route} position={game.position} bearing={game.bearing} visited={game.visited} locked={ready} onFly={fly} />
           {target && <p className="air-destination">下一站 <strong>{tileName(route.tiles[target.tile], route, target.tile)}</strong></p>}
           {ready && (
             <div className="game-controls">
