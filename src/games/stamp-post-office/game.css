@@ -126,6 +126,17 @@
   72% { transform: translateY(2px) rotate(1deg); }
 }
 
+@media (min-width: 900px) and (max-width: 1366px) and (max-height: 760px) {
+  .stamp-workspace {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 16px;
+    max-width: 720px;
+    margin: 14px auto 0;
+  }
+  .stamp-workspace :is(.envelope, .stamp-tray) { margin-top: 0; }
+}
 @media (max-width: 340px) {
   .stamp-post-office .game-surface { padding-inline: 5px; }
 }

@@ -142,8 +142,10 @@ export default function ForestPuzzleGame({ narrator, ...navigation }) {
       hint="拖动拼片，或先点拼片、再点图里的位置。"
       progress={`已拼 ${placed.length} / ${total} 块`}
     >
-      <PracticeOptions label="拼图难度" options={difficulties} value={difficulty} onChange={(next) => next !== difficulty && start(next, scene)} />
-      <PracticeOptions label="拼图场景" options={scenes} value={scene} onChange={(next) => next !== scene && start(difficulty, next)} />
+      <div className="puzzle-options">
+        <PracticeOptions label="拼图难度" options={difficulties} value={difficulty} onChange={(next) => next !== difficulty && start(next, scene)} />
+        <PracticeOptions label="拼图场景" options={scenes} value={scene} onChange={(next) => next !== scene && start(difficulty, next)} />
+      </div>
       <div className="puzzle-workspace" style={{ "--puzzle-art": `url("${picture}")`, "--puzzle-cols": cols, "--puzzle-rows": rows }}>
         <div className={`puzzle-board${difficulty < 2 ? " puzzle-guide" : ""}`} ref={boardRef} role="group" aria-label="拼图板">
           {Array.from({ length: total }, (_, slot) => {
@@ -199,15 +201,17 @@ export default function ForestPuzzleGame({ narrator, ...navigation }) {
           />
         )}
       </div>
-      <p className="progress-feedback" role="status">{feedback}</p>
-      {complete && (
-        <div className="game-controls" ref={restartRef}>
-          <GameButton action="puzzle-restart" onClick={() => start(difficulty, scene, true)}>再拼一次</GameButton>
-          {difficulty + 1 < difficulties.length && (
-            <button className="secondary-button" type="button" onClick={() => start(difficulty + 1, scene, true)}>挑战更多拼片</button>
-          )}
-        </div>
-      )}
+      <div className="practice-footer">
+        <p className="progress-feedback" role="status">{feedback}</p>
+        {complete && (
+          <div className="game-controls" ref={restartRef}>
+            <GameButton action="puzzle-restart" onClick={() => start(difficulty, scene, true)}>再拼一次</GameButton>
+            {difficulty + 1 < difficulties.length && (
+              <button className="secondary-button" type="button" onClick={() => start(difficulty + 1, scene, true)}>挑战更多拼片</button>
+            )}
+          </div>
+        )}
+      </div>
     </PracticeLayout>
   );
 }

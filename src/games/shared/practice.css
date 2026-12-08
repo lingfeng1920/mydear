@@ -39,6 +39,23 @@
 }
 .practice-game .game-controls { margin-top: 13px; }
 
+@media (min-width: 721px) and (max-width: 1366px) and (max-height: 1024px) {
+  .practice-game .game-surface { padding-bottom: 16px; }
+  .practice-options { margin-top: 8px; }
+  .practice-game .progress-feedback { margin-top: 8px; }
+}
+@media (min-width: 721px) and (max-width: 1366px) and (max-height: 760px) {
+  .practice-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 16px;
+    margin-top: 8px;
+  }
+  .practice-game .practice-footer > :is(.progress-feedback, .game-controls) { margin-top: 0; }
+}
+
 .lesson-card.explore {
   --accent: #62527c;
   --card: #efe9f4;

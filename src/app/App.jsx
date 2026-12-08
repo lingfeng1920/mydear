@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createNarrator } from "../shared/audio/narrator.js";
 import { BackLink, CardIcon, Icon, MenuCard } from "../shared/ui/components.jsx";
+import { firstVocabularySelection } from "../games/word-learning/levels.js";
 import { StoryShelf } from "../stories/StoryShelf.jsx";
 import { storyShelfHref } from "../stories/bookCatalog.js";
 import { gameHref, homeHref, resolveRoute, subjectHref, subjects } from "./catalog.js";
@@ -123,6 +124,7 @@ export default function App() {
   const pathRef = useRef(navigation.path);
   const gameRef = useRef(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [vocabularySelection, setVocabularySelection] = useState(firstVocabularySelection);
   const [activeClip, setActiveClip] = useState(null);
   const [announcement, announce] = useState("");
   const [narrator] = useState(() => createNarrator({ onClipChange: setActiveClip, onError: announce }));
@@ -216,6 +218,7 @@ export default function App() {
             soundEnabled={soundEnabled}
             enableSound={enableSound}
             announce={announce}
+            {...(game.usesVocabularyLevel && { selection: vocabularySelection, setSelection: setVocabularySelection })}
           />
         ) : subject ? (
           <SubjectMenu subject={subject} navigate={navigate} narrator={narrator} />

@@ -305,6 +305,24 @@ for (const { game, topic, words, motion } of [
   });
 }
 
+test("池塘朋友离线加载更新后的 duck 和 fish 发音", async ({ page, context }) => {
+  await observePlayback(page);
+  await context.setOffline(true);
+  await page.goto(`${offlinePage}#/english/post-office`);
+  await page.getByRole("button", { name: "池塘朋友", exact: true }).press("Enter");
+  await page.locator("#animal-frog").press("Enter");
+  await page.evaluate(() => { window.playback = []; });
+
+  for (const word of ["duck", "fish"]) {
+    const request = page.waitForRequest((entry) => new URL(entry.url()).pathname.endsWith(`/${word}.wav`));
+    await page.locator(`#animal-${word}`).press("Enter");
+    const source = new URL((await request).url());
+    expect(source.protocol).toBe("file:");
+    expect(source.searchParams.get("v")).toBe("5");
+    await expectClip(page, `playing:${word}.wav`);
+  }
+});
+
 test("四个直接链接均可离线加载，切换游戏会停止上一个语音", async ({ page, context }) => {
   await observePlayback(page);
   await context.setOffline(true);

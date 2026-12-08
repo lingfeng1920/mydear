@@ -1,0 +1,162 @@
+.word-learning .game-surface {
+  --vocabulary-green: #38644e;
+  --vocabulary-cream: #faf2de;
+  --vocabulary-line: #ddceab;
+}
+.vocabulary-levels > p {
+  margin: 6px auto 0;
+  color: #50624c;
+  font-size: .9rem;
+}
+.vocabulary-levels > .practice-options:last-child { margin-top: 9px; }
+.word-learning .listen-row { margin-top: 10px; }
+.word-learning .progress-feedback:empty { min-height: 0; }
+
+.vocabulary-book-grid, .word-memory-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 14px);
+  margin: 20px auto 0;
+}
+.vocabulary-book-card, .word-memory-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 7px 6px 10px;
+  border: 1px solid var(--vocabulary-line);
+  border-radius: 15px;
+  background: #fffbec;
+  box-shadow: 0 3px 0 #cfbb8f65;
+}
+.vocabulary-book-card .word-art {
+  width: min(100%, 106px);
+  aspect-ratio: 1;
+}
+.vocabulary-book-card[aria-pressed="true"], .word-memory-card[data-matched="true"] {
+  border-color: #82a27b;
+  background: #e6efda;
+  box-shadow: 0 3px 0 #82a27b66;
+}
+.game-page:has(.word-memory) { overflow-anchor: none; }
+.word-memory .game-controls .listen-row { margin-top: 0; }
+.word-memory-group { margin: 11px auto 0; color: #50624c; font-size: .9rem; font-weight: 650; }
+.word-memory-grid { max-width: 650px; margin-top: 8px; }
+.word-memory-card {
+  height: 132px;
+  color: #344c37;
+}
+.word-memory-card[aria-disabled="true"] { cursor: default; }
+.word-memory-card[data-face="back"] {
+  border-color: #567451;
+  background: #446f56;
+  box-shadow: 0 3px 0 #294936;
+  color: #fff5cd;
+}
+.word-memory-back {
+  display: grid;
+  width: 58px;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 2px dashed #fff5cd85;
+  border-radius: 9px;
+  font: 800 34px/1 system-ui, sans-serif;
+  transform: rotate(-8deg);
+}
+.word-memory-card .word-art {
+  width: min(100%, 78px);
+  aspect-ratio: 1;
+}
+.word-memory-text {
+  max-width: 100%;
+  font: 800 clamp(15px, 2.7vw, 24px)/1.15 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.word-memory-card .choice-check {
+  inset: 4px 4px auto auto;
+  width: 20px;
+  height: 20px;
+}
+.word-memory-card[data-mismatch="true"] { border-color: #ac7941; }
+.word-memory-cover-mark {
+  position: absolute;
+  inset: 2px 7px auto auto;
+  color: #83502d;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.word-builder-picture {
+  display: grid;
+  justify-items: center;
+  width: min(190px, 100%);
+  margin: 18px auto 0;
+  padding: 7px 10px;
+  border: 1px solid var(--vocabulary-line);
+  border-radius: 16px;
+  background: #fffbec;
+  font-weight: 700;
+}
+.word-builder-picture .word-art {
+  width: min(100%, 105px);
+  aspect-ratio: 1;
+}
+.word-builder-slots, .word-builder-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin: 14px auto 0;
+}
+.word-builder-slot, .word-builder-letter {
+  display: grid;
+  width: clamp(44px, 6vw, 55px);
+  min-height: 45px;
+  place-items: center;
+  padding: 2px;
+  border-radius: 9px;
+  font: 800 25px/1 system-ui, sans-serif;
+}
+.word-builder-slot {
+  width: clamp(29px, 5vw, 48px);
+  min-height: 38px;
+  border: 1px dashed #ab946b;
+  background: var(--vocabulary-cream);
+  color: #6d6144;
+}
+.word-builder-slot[data-current="true"] {
+  border: 2px solid #96633c;
+  background: #ffefd0;
+}
+.word-builder-slot[data-filled="true"] {
+  border: 1px solid #84a57b;
+  background: #e4eedc;
+  color: #315442;
+}
+.word-builder-letter {
+  border: 1px solid #3e6e55;
+  background: var(--vocabulary-green);
+  box-shadow: 0 3px 0 #2a4e3e;
+  color: #fffbef;
+}
+.word-builder-letter[data-used="true"] { visibility: hidden; }
+.word-builder-letter:disabled { opacity: .62; }
+
+@media (max-width: 575px) {
+  .vocabulary-book-grid, .word-memory-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .word-memory-card { height: 103px; }
+  .word-memory-card .word-art { width: min(100%, 52px); }
+  .word-memory-back { width: 45px; font-size: 27px; }
+}
+
+@media (min-width: 576px) {
+  .vocabulary-book-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 800px) {
+  .vocabulary-book-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}

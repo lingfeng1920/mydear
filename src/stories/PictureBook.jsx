@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { assetUrl } from "../shared/assetUrl.js";
 import { BackLink, Icon } from "../shared/ui/components.jsx";
 import { BookOpening, useBookOpening } from "./BookOpening.jsx";
 import "./pictureBook.css";
 
-function ReadPage({ book, pageIndex, soundEnabled, onToggleSound, titleRef }) {
+function ReadPage({ book, pageIndex, soundEnabled, onToggleSound, titleRef, narrationRef }) {
   const audio = useRef(null);
   const [playing, setPlaying] = useState(false);
   const [audioUnavailable, setAudioUnavailable] = useState(false);
@@ -17,13 +18,8 @@ function ReadPage({ book, pageIndex, soundEnabled, onToggleSound, titleRef }) {
     return () => player.pause();
   }, []);
 
-  function toggleNarration() {
+  const playNarration = useCallback(() => {
     const player = audio.current;
-    if (!player.paused) {
-      player.pause();
-      return;
-    }
-    if (!soundEnabled) onToggleSound();
     setAudioUnavailable(false);
     if (player.error) player.load();
     player.play().catch((error) => {
@@ -32,6 +28,18 @@ function ReadPage({ book, pageIndex, soundEnabled, onToggleSound, titleRef }) {
         setPlaying(false);
       }
     });
+  }, []);
+
+  useImperativeHandle(narrationRef, () => ({ play: playNarration }), [playNarration]);
+
+  function toggleNarration() {
+    const player = audio.current;
+    if (!player.paused) {
+      player.pause();
+      return;
+    }
+    if (!soundEnabled) onToggleSound();
+    playNarration();
   }
 
   return (
@@ -49,7 +57,7 @@ function ReadPage({ book, pageIndex, soundEnabled, onToggleSound, titleRef }) {
       </div>
       <audio
         ref={audio}
-        src={assetUrl(`${pagePath}.wav`)}
+        src={assetUrl(`${pagePath}.wav?v=xiaoxiao`)}
         preload="none"
         muted={!soundEnabled}
         onPlay={() => setPlaying(true)}
@@ -69,6 +77,7 @@ export function PictureBook({ book, backHref, animateOpening, navigate, soundEna
   const bookTitle = useRef(null);
   const title = useRef(null);
   const pageTurnInput = useRef(null);
+  const narration = useRef(null);
   const { opening, finishOpening } = useBookOpening(animateOpening);
   const lastPage = pageIndex === book.pages.length - 1;
 
@@ -88,8 +97,15 @@ export function PictureBook({ book, backHref, animateOpening, navigate, soundEna
     if (nextIndex < 0 || nextIndex >= book.pages.length || nextIndex === pageIndex) return;
     finishOpening();
     pageTurnInput.current = input;
-    setPageIndex(nextIndex);
-  }, [book.pages.length, finishOpening, pageIndex]);
+    if (!soundEnabled || nextIndex < pageIndex) {
+      setPageIndex(nextIndex);
+      return;
+    }
+
+    // Mount the new audio before the gesture handler returns so Safari can play it.
+    flushSync(() => setPageIndex(nextIndex));
+    narration.current.play();
+  }, [book.pages.length, finishOpening, pageIndex, soundEnabled]);
 
   useEffect(() => {
     function handleArrow(event) {
@@ -113,7 +129,7 @@ export function PictureBook({ book, backHref, animateOpening, navigate, soundEna
           <Icon name="volume" />
         </button>
       </header>
-      <ReadPage key={pageIndex} book={book} pageIndex={pageIndex} soundEnabled={soundEnabled} onToggleSound={onToggleSound} titleRef={title} />
+      <ReadPage key={pageIndex} book={book} pageIndex={pageIndex} soundEnabled={soundEnabled} onToggleSound={onToggleSound} titleRef={title} narrationRef={narration} />
       <nav className="picture-turn" aria-label="翻页">
         <button className="picture-previous" type="button" disabled={pageIndex === 0} onClick={(event) => turnTo(pageIndex - 1, event.detail === 0 ? "keyboard" : "pointer")}>上一页</button>
         <button className="picture-next" type="button" onClick={(event) => turnTo(lastPage ? 0 : pageIndex + 1, event.detail === 0 ? "keyboard" : "pointer")}>

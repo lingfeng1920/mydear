@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PracticeLayout, PracticeOptions } from "../shared/PracticeLayout.jsx";
 import { traceTopics } from "./templates.js";
 import "./game.css";
@@ -87,6 +87,7 @@ export default function ColourItGame({ narrator, ...navigation }) {
   const [trace, setTrace] = useState(initialTrace);
   const traceRef = useRef(initialTrace);
   const canvas = useRef(null);
+  const paper = useRef(null);
   const pointer = useRef(null);
   const topic = traceTopics.find(({ id }) => id === topicId);
   const template = topic.templates[index];
@@ -95,6 +96,16 @@ export default function ColourItGame({ narrator, ...navigation }) {
   useLayoutEffect(() => {
     draw(canvas.current, template, trace, colour.value, topic.fill);
   }, [template, trace, colour, topic.fill]);
+
+  useEffect(() => {
+    const surface = paper.current;
+    function preventPageDrag(event) {
+      event.stopPropagation();
+      if (event.cancelable) event.preventDefault();
+    }
+    surface.addEventListener("touchmove", preventPageDrag, { passive: false });
+    return () => surface.removeEventListener("touchmove", preventPageDrag);
+  }, []);
 
   function reset(nextTopic, nextIndex) {
     narrator.stop();
@@ -167,49 +178,51 @@ export default function ColourItGame({ narrator, ...navigation }) {
       hint="选颜色，每一笔都从彩色小点出发，沿浅色线描一描。"
       progress={`第 ${index + 1} / ${topic.templates.length} 张`}
     >
-      <PracticeOptions label="描画主题" options={traceTopics} value={topicId} onChange={(next) => next !== topicId && reset(next, 0)} />
-      <PracticeOptions
-        label={`${topic.label}图样`}
-        options={topic.templates.map(({ label }, position) => ({ id: position, label }))}
-        value={index}
-        onChange={(next) => next !== index && reset(topicId, next)}
-      />
-      <div className="trace-paper">
-        <canvas
-          ref={canvas}
-          width={width * 2}
-          height={height * 2}
-          className="trace-canvas"
-          role="img"
-          aria-label={`描画${template.label}`}
-          onPointerDown={startPointer}
-          onPointerMove={movePointer}
-          onPointerUp={finishPointer}
-          onPointerCancel={clearPointer}
-          onLostPointerCapture={clearPointer}
+      <div className="trace-workspace">
+        <PracticeOptions label="描画主题" options={traceTopics} value={topicId} onChange={(next) => next !== topicId && reset(next, 0)} />
+        <PracticeOptions
+          label={`${topic.label}图样`}
+          options={topic.templates.map(({ label }, position) => ({ id: position, label }))}
+          value={index}
+          onChange={(next) => next !== index && reset(topicId, next)}
         />
-      </div>
-      <div className="trace-palette" role="group" aria-label="画笔颜色">
-        {colours.map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            aria-label={option.label}
-            aria-pressed={colour.id === option.id}
-            style={{ "--crayon": option.value }}
-            onClick={() => setColour(option)}
-          >
-            <span aria-hidden="true">{colour.id === option.id && "✓"}</span>
-          </button>
-        ))}
-      </div>
-      <p className="progress-feedback" role="status">
-        {complete ? `${template.label}描好啦！` : `第 ${trace.stroke + 1} / ${template.strokes.length} 笔`}
-      </p>
-      <div className="game-controls">
-        <button className="secondary-button" type="button" disabled={complete} onClick={() => advance(traceRef.current.point + 4)}>描下一段</button>
-        <button className="secondary-button" type="button" onClick={() => reset(topicId, index)}>重新描</button>
-        <button className="primary-button" type="button" onClick={() => reset(topicId, (index + 1) % topic.templates.length)}>下一张</button>
+        <div className="trace-paper" ref={paper}>
+          <canvas
+            ref={canvas}
+            width={width * 2}
+            height={height * 2}
+            className="trace-canvas"
+            role="img"
+            aria-label={`描画${template.label}`}
+            onPointerDown={startPointer}
+            onPointerMove={movePointer}
+            onPointerUp={finishPointer}
+            onPointerCancel={clearPointer}
+            onLostPointerCapture={clearPointer}
+          />
+        </div>
+        <div className="trace-palette" role="group" aria-label="画笔颜色">
+          {colours.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              aria-label={option.label}
+              aria-pressed={colour.id === option.id}
+              style={{ "--crayon": option.value }}
+              onClick={() => setColour(option)}
+            >
+              <span aria-hidden="true">{colour.id === option.id && "✓"}</span>
+            </button>
+          ))}
+        </div>
+        <p className="progress-feedback" role="status">
+          {complete ? `${template.label}描好啦！` : `第 ${trace.stroke + 1} / ${template.strokes.length} 笔`}
+        </p>
+        <div className="game-controls">
+          <button className="secondary-button" type="button" disabled={complete} onClick={() => advance(traceRef.current.point + 4)}>描下一段</button>
+          <button className="secondary-button" type="button" onClick={() => reset(topicId, index)}>重新描</button>
+          <button className="primary-button" type="button" onClick={() => reset(topicId, (index + 1) % topic.templates.length)}>下一张</button>
+        </div>
       </div>
     </PracticeLayout>
   );

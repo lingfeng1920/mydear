@@ -143,3 +143,21 @@
 .air-mail .game-surface:not(.complete) { padding-bottom: 22px; }
 .air-mail .game-surface:not(.complete) .scene-decoration { display: none; }
 .air-mail .progress-marks { display: none; }
+
+@media (min-width: 900px) and (max-width: 1366px) and (max-height: 900px) {
+  .air-mail { max-width: 940px; }
+  .air-mail .game-surface:not(.complete) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+    grid-template-rows: repeat(5, auto);
+    align-items: center;
+    gap: 6px clamp(16px, 3vw, 36px);
+  }
+  .air-mail .game-surface:not(.complete) > :not(.air-board) { grid-column: 1; }
+  .air-mail .air-board {
+    grid-area: 1 / 2 / span 5;
+    width: min(100%, calc(160px + var(--air-size) * 52px), calc(100svh - 150px));
+    margin: 0 auto;
+  }
+  .air-mail .air-destination { margin-top: 0; }
+}

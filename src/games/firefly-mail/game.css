@@ -465,6 +465,21 @@
 .firefly-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 9px; }
 .firefly-actions .primary-button { margin: 0; }
 
+@media (min-width: 721px) and (max-width: 1366px) and (max-height: 900px) {
+  .firefly-intro { min-height: clamp(150px, 29svh, 240px); }
+}
+@media (min-width: 900px) and (max-width: 1366px) and (max-height: 900px) {
+  .firefly-panel:has(> .firefly-play) {
+    display: grid;
+    grid-template-columns: minmax(0, .34fr) minmax(0, 1fr);
+  }
+  .firefly-trail-picture { padding-inline: 10px; }
+  .firefly-trail-picture h1 { font-size: clamp(25px, 3.2vw, 32px); }
+  .firefly-play { padding: 14px; }
+  .firefly-lantern-scene, .firefly-lantern-scene[data-limit="10"] { height: clamp(178px, 29svh, 218px); }
+  .firefly-move-progress:empty { display: none; }
+}
+
 @media (max-width: 720px) {
   .firefly-route-list { grid-template-columns: 1fr; }
   .firefly-board { grid-template-columns: 1fr; gap: 7px; }

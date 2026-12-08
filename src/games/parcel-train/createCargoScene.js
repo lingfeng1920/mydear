@@ -1,6 +1,6 @@
 import {
   BoxGeometry, DirectionalLight, Group, HemisphereLight, Mesh,
-  MeshStandardMaterial, OrthographicCamera, PlaneGeometry, Scene, WebGLRenderer,
+  MeshStandardMaterial, OrthographicCamera, PlaneGeometry, Scene, Vector3, WebGLRenderer,
 } from "three";
 import wagonArt from "/assets/game-scene/cargo-wagon.webp?inline";
 import parcelArt from "/assets/game-scene/cargo-parcel.webp?inline";
@@ -8,7 +8,7 @@ import { loadSceneArt, sceneArtMaterial } from "../shared/sceneArt.js";
 import { capacity } from "./cargo.js";
 
 const boxPositions = [
-  [-.84, .82, .15], [0, .82, .15], [.84, .82, .15], [-.42, 1.34, -.07], [.42, 1.34, -.07],
+  [-.84, .82, .15], [0, .82, .15], [.84, .82, .15], [-.42, 1.53, -.39], [.42, 1.53, -.39],
 ];
 const moveDuration = 320;
 const departureDuration = 620;
@@ -27,11 +27,28 @@ function goldWagonArt(image) {
   return canvas;
 }
 
+function emptySlotArt() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 128;
+  const context = canvas.getContext("2d");
+  context.beginPath();
+  context.roundRect(8, 8, 112, 112, 12);
+  context.fillStyle = "#fff7dd";
+  context.fill();
+  context.strokeStyle = "#27566b";
+  context.lineWidth = 9;
+  context.lineCap = "round";
+  context.setLineDash([13, 13]);
+  context.stroke();
+  return canvas;
+}
+
 function buildYard(scene, camera, art) {
   const materials = new Map();
   const geometries = new Set();
   const wagonMaterials = [sceneArtMaterial(art.wagon), sceneArtMaterial(art.goldWagon)];
   const parcelMaterial = sceneArtMaterial(art.parcel);
+  const slotMaterial = sceneArtMaterial(art.slot);
 
   function mesh(parent, geometry, color, x, y, z) {
     let material = materials.get(color);
@@ -86,7 +103,12 @@ function buildYard(scene, camera, art) {
       parcelGroup.add(parcel);
       parcelGroup.position.set(...boxPositions[index]);
       parcelGroup.visible = false;
-      return parcelGroup;
+
+      const slot = new Mesh(parcelFace, slotMaterial);
+      slot.quaternion.copy(camera.quaternion);
+      slot.position.set(...boxPositions[index]);
+      wagon.add(slot);
+      return { parcel: parcelGroup, slot };
     });
   });
 
@@ -96,7 +118,7 @@ function buildYard(scene, camera, art) {
     dispose() {
       for (const geometry of geometries) geometry.dispose();
       for (const material of materials.values()) material.dispose();
-      for (const material of [...wagonMaterials, parcelMaterial]) {
+      for (const material of [...wagonMaterials, parcelMaterial, slotMaterial]) {
         material.map.dispose();
         material.dispose();
       }
@@ -107,10 +129,11 @@ function buildYard(scene, camera, art) {
 export async function prepareCargoScene() {
   const art = await loadSceneArt({ wagon: wagonArt, parcel: parcelArt });
   art.goldWagon = goldWagonArt(art.wagon);
-  return (host, initial, onUnavailable) => createCargoScene(host, initial, onUnavailable, art);
+  art.slot = emptySlotArt();
+  return (host, initial, onUnavailable, onLayout) => createCargoScene(host, initial, onUnavailable, onLayout, art);
 }
 
-function createCargoScene(host, initial, onUnavailable, art) {
+function createCargoScene(host, initial, onUnavailable, onLayout, art) {
   const canvas = document.createElement("canvas");
   let renderer;
   try {
@@ -143,14 +166,21 @@ function createCargoScene(host, initial, onUnavailable, art) {
     if (!lost) renderer.render(scene, camera);
   }
 
+  function updateSlots() {
+    yard.cargo.forEach((row, wagon) => row.forEach(({ slot }, index) => {
+      slot.visible = !state.loaded[wagon].includes(index) && index < state.targets[wagon];
+    }));
+  }
+
   function snap() {
     renderer.setAnimationLoop(null);
     departure = null;
     parcelMoves.clear();
     yard.train.position.x = 0;
     yard.train.visible = !state.departing || motion.matches;
-    yard.cargo.forEach((row, wagon) => row.forEach((object, index) => {
-      object.visible = index < state.loaded[wagon];
+    updateSlots();
+    yard.cargo.forEach((row, wagon) => row.forEach(({ parcel: object }, index) => {
+      object.visible = state.loaded[wagon].includes(index);
       object.position.set(...boxPositions[index]);
       object.rotation.set(0, 0, 0);
     }));
@@ -188,11 +218,12 @@ function createCargoScene(host, initial, onUnavailable, art) {
       render();
       return;
     }
+    updateSlots();
     const start = performance.now();
     for (const [wagon, row] of yard.cargo.entries()) {
-      row.forEach((object, index) => {
-        const wasLoaded = index < previous.loaded[wagon];
-        const isLoaded = index < next.loaded[wagon];
+      row.forEach(({ parcel: object }, index) => {
+        const wasLoaded = previous.loaded[wagon].includes(index);
+        const isLoaded = next.loaded[wagon].includes(index);
         if (wasLoaded === isLoaded) return;
         const target = boxPositions[index][1];
         const top = target + 1.08;
@@ -211,7 +242,7 @@ function createCargoScene(host, initial, onUnavailable, art) {
     const { clientWidth: width, clientHeight: height } = host;
     if (!width || !height || lost) return;
     const aspect = width / height;
-    const vertical = Math.max(3.5, 7.65 / aspect);
+    const vertical = Math.max(3.5, 7.05 / aspect);
     camera.top = vertical / 2;
     camera.bottom = -camera.top;
     camera.right = camera.top * aspect;
@@ -222,6 +253,15 @@ function createCargoScene(host, initial, onUnavailable, art) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(width, height, false);
     render();
+    // Project the stationary slots into native button positions over the canvas.
+    const point = new Vector3();
+    const size = .75 * width / (camera.right - camera.left);
+    onLayout(yard.cargo.map((row) => row.map(({ slot }) => {
+      slot.getWorldPosition(point);
+      point.x -= yard.train.position.x;
+      point.project(camera);
+      return { left: `${(point.x + 1) * 50}%`, top: `${(1 - point.y) * 50}%`, width: size, height: size };
+    })));
   }
 
   function onMotionChange() {

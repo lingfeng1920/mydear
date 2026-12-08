@@ -72,3 +72,20 @@
 .orchard-counting .orchard-answers button { padding: 6px 14px; font-size: 23px; }
 .orchard-answers button:disabled { opacity: .56; }
 .orchard-answers button[data-correct="true"] { background: #d8edd4; border-color: #79a572; }
+
+@media (min-width: 721px) and (max-width: 1366px) and (max-height: 900px) {
+  .orchard-picking { margin-top: 8px; }
+  .orchard-basket { height: 108px; }
+  .orchard-answers { margin-top: 8px; }
+}
+@media (min-width: 900px) and (max-width: 1366px) and (max-height: 760px) {
+  .orchard-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    max-width: 760px;
+    margin: 14px auto 0;
+  }
+  .orchard-workspace .orchard-picking { width: 100%; margin-block: 0; }
+}

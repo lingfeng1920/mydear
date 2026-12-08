@@ -24,16 +24,26 @@ edge-tts --voice zh-CN-XiaoxiaoNeural --rate=-6% --pitch=-2Hz --volume=+0% --tex
 
 ## 英文单词
 
-入门词组的以下美式英语发音由 Dvortygirl 录制，采用 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)。
+以下美式英语发音由 Dvortygirl 录制，采用 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)。
 
 - [En-us-cat.ogg](https://commons.wikimedia.org/wiki/File:En-us-cat.ogg) 对应 `cat.wav`
 - [En-us-dog.ogg](https://commons.wikimedia.org/wiki/File:En-us-dog.ogg) 对应 `dog.wav`
 - [En-us-apple.ogg](https://commons.wikimedia.org/wiki/File:En-us-apple.ogg) 对应 `apple.wav`
 - [En-us-ball.ogg](https://commons.wikimedia.org/wiki/File:En-us-ball.ogg) 对应 `ball.wav`
+- [En-us-banana.ogg](https://commons.wikimedia.org/wiki/File:En-us-banana.ogg) 对应 `banana.wav`
+- [En-us-duck.ogg](https://commons.wikimedia.org/wiki/File:En-us-duck.ogg) 对应 `duck.wav`
+- [En-us-pear.ogg](https://commons.wikimedia.org/wiki/File:En-us-pear.ogg) 对应 `pear.wav`
+- [En-us-pig.ogg](https://commons.wikimedia.org/wiki/File:En-us-pig.ogg) 对应 `pig.wav`
 
 游戏素材由上述原始录音转成 24 kHz、16 位单声道 PCM WAV，按同样标准调整音量，在首尾分别补 65 ms 和 110 ms 静音。处理后的录音同样采用 CC BY-SA 3.0。
 
-森林动物、池塘朋友、水果篮和玩具箱的 16 个发音使用 Piper 的美式英语 `en_US-libritts_r-medium` 音色离线合成（speaker ID 0，语速比例 `1.12`）。音频统一转成 24 kHz、16 位单声道 PCM WAV，匹配入门发音的音量与留白。音色模型来自 [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/libritts_r/medium/MODEL_CARD)，训练数据 [LibriTTS-R](https://www.openslr.org/141/) 采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
+`fish.wav` 使用 Dvortygirl 的美式英语真人录音 [En-us-fish.ogg](https://commons.wikimedia.org/wiki/File:En-us-fish.ogg)，作者已将原录音发布到公有领域。保留原语速和完整词尾，调整音量并保留首尾留白，导出为 24 kHz、16 位单声道 PCM WAV。
+
+`kite.wav` 使用 Mx. Granger 的美式英语真人录音 [En-us-kite.ogg](https://commons.wikimedia.org/wiki/File:En-us-kite.ogg)，原录音采用 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。保留原语速，调整音量和留白，导出为 24 kHz、16 位单声道 PCM WAV。
+
+森林动物、池塘朋友、水果篮和玩具箱中其余 12 个发音使用 Piper 的美式英语 `en_US-libritts_r-medium` 音色离线合成（speaker ID 0，语速比例 `1.12`）。音频统一转成 24 kHz、16 位单声道 PCM WAV，匹配入门发音的音量与留白。音色模型来自 [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/libritts_r/medium/MODEL_CARD)，训练数据 [LibriTTS-R](https://www.openslr.org/141/) 采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
+
+分级主题词库扩充的 40 个新词中，其余 38 个沿用同一个 Piper 美式英语音色、speaker ID 0 和 `1.12` 语速比例离线合成，导出为 24 kHz、16 位单声道 PCM WAV。单词册、翻牌和拼词共用这批录音。
 
 ## 萤火虫邮路
 

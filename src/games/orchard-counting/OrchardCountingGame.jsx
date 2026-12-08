@@ -123,25 +123,27 @@ export default function OrchardCountingGame({ ref, narrator, ...navigation }) {
         value={range.id}
         onChange={(next) => next !== range.id && restart(ranges.find(({ id }) => id === next))}
       />
-      <div className="orchard-picking" data-fruit={type.board} role="group" aria-label={`待摘${type.name}`}>
-        <img className="orchard-leaves" src={assetUrl("game-scene/orchard-leaves.webp")} alt="" draggable={false} />
-        {Array.from({ length: total }, (_, index) => (
-          <button
-            key={index}
-            type="button"
-            className="orchard-fruit"
-            onClick={(event) => pick(index, event.currentTarget)}
-            aria-disabled={picked.includes(index)}
-            aria-label={`第 ${index + 1} 个${type.name}${picked.includes(index) ? "，已摘下" : ""}`}
-          >
-            <img src={image} alt="" draggable={false} />
-          </button>
-        ))}
-      </div>
-      <div className="orchard-basket" ref={basket} role="group" aria-label={`篮子里已有 ${picked.length} 个${type.name}`}>
-        <img className="orchard-basket-art" src={assetUrl("game-scene/orchard-basket.webp")} alt="" draggable={false} />
-        <div className="orchard-harvest" aria-hidden="true">
-          {picked.map((index) => <img key={index} data-picked={index} src={image} alt="" draggable={false} />)}
+      <div className="orchard-workspace">
+        <div className="orchard-picking" data-fruit={type.board} role="group" aria-label={`待摘${type.name}`}>
+          <img className="orchard-leaves" src={assetUrl("game-scene/orchard-leaves.webp")} alt="" draggable={false} />
+          {Array.from({ length: total }, (_, index) => (
+            <button
+              key={index}
+              type="button"
+              className="orchard-fruit"
+              onClick={(event) => pick(index, event.currentTarget)}
+              aria-disabled={picked.includes(index)}
+              aria-label={`第 ${index + 1} 个${type.name}${picked.includes(index) ? "，已摘下" : ""}`}
+            >
+              <img src={image} alt="" draggable={false} />
+            </button>
+          ))}
+        </div>
+        <div className="orchard-basket" ref={basket} role="group" aria-label={`篮子里已有 ${picked.length} 个${type.name}`}>
+          <img className="orchard-basket-art" src={assetUrl("game-scene/orchard-basket.webp")} alt="" draggable={false} />
+          <div className="orchard-harvest" aria-hidden="true">
+            {picked.map((index) => <img key={index} data-picked={index} src={image} alt="" draggable={false} />)}
+          </div>
         </div>
       </div>
       <div className="orchard-answers" role="group" aria-label="选择总数">
@@ -159,16 +161,18 @@ export default function OrchardCountingGame({ ref, narrator, ...navigation }) {
           </button>
         ))}
       </div>
-      <p className="progress-feedback" role="status">{feedback}</p>
-      {answered && (
-        <div className="game-controls">
-          {complete ? (
-            <GameButton action="count-restart" onClick={() => restart(range)}>再收一轮</GameButton>
-          ) : (
-            <GameButton action="count-next" onClick={nextRound}>摘下一篮</GameButton>
-          )}
-        </div>
-      )}
+      <div className="practice-footer">
+        <p className="progress-feedback" role="status">{feedback}</p>
+        {answered && (
+          <div className="game-controls">
+            {complete ? (
+              <GameButton action="count-restart" onClick={() => restart(range)}>再收一轮</GameButton>
+            ) : (
+              <GameButton action="count-next" onClick={nextRound}>摘下一篮</GameButton>
+            )}
+          </div>
+        )}
+      </div>
     </PracticeLayout>
   );
 }

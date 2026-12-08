@@ -33,6 +33,46 @@ const vocabulary = {
   train: { label: "火车", motion: "roll" },
   drum: { label: "鼓", motion: "beat" },
   boat: { label: "帆船", motion: "sail" },
+  bird: { label: "小鸟" },
+  pear: { label: "梨" },
+  peach: { label: "桃子" },
+  grapes: { label: "葡萄" },
+  lemon: { label: "柠檬" },
+  red: { label: "红色" },
+  blue: { label: "蓝色" },
+  green: { label: "绿色" },
+  yellow: { label: "黄色" },
+  pink: { label: "粉色" },
+  cup: { label: "杯子" },
+  hat: { label: "帽子" },
+  shoe: { label: "鞋子" },
+  book: { label: "书" },
+  deer: { label: "鹿" },
+  owl: { label: "猫头鹰" },
+  bus: { label: "巴士" },
+  car: { label: "小汽车" },
+  bike: { label: "自行车" },
+  puzzle: { label: "拼图" },
+  teddy: { label: "玩具熊" },
+  crayon: { label: "蜡笔" },
+  cow: { label: "奶牛" },
+  pig: { label: "猪" },
+  sheep: { label: "绵羊" },
+  horse: { label: "马" },
+  butterfly: { label: "蝴蝶" },
+  ladybug: { label: "瓢虫" },
+  hedgehog: { label: "刺猬" },
+  pineapple: { label: "菠萝" },
+  rainbow: { label: "彩虹" },
+  sunshine: { label: "阳光" },
+  snowflake: { label: "雪花" },
+  lightning: { label: "闪电" },
+  raindrop: { label: "雨滴" },
+  backpack: { label: "背包" },
+  umbrella: { label: "雨伞" },
+  toothbrush: { label: "牙刷" },
+  scissors: { label: "剪刀" },
+  telescope: { label: "望远镜" },
 };
 
 export function wordLabel(word) {
@@ -40,7 +80,7 @@ export function wordLabel(word) {
 }
 
 export function wordMotion(word) {
-  return vocabulary[word].motion;
+  return vocabulary[word].motion ?? "pop";
 }
 
 export function wordPicture(word) {

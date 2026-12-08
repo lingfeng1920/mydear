@@ -1,4 +1,6 @@
 export const capacity = 5;
+export const cargoSlots = Array.from({ length: capacity }, (_, slot) => slot);
+export const cargoSlotId = (wagon, slot) => `cargo-slot-${wagon}-${slot}`;
 export const wagons = [
   { id: "green", name: "绿车厢" },
   { id: "gold", name: "黄车厢" },

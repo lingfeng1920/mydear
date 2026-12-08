@@ -87,49 +87,51 @@ function MathActivity({ game, onAddStamp, onRemoveStamp, onCheck, onPractice, on
         </div>
       )}
       <ListenButton onClick={onReplay} />
-      <div className="stamp-delivery">
-        <div className={`envelope${demo ? " two-slots" : ""}${large ? " five-columns" : ""}${game.phase === "correct" ? " sent-envelope" : ""}`} role="group" aria-label={`信封，已贴 ${count} 张邮票`}>
-          {visibleStamps.map((position) => {
-            const id = game.placed[position];
-            if (id === undefined) return <div key={`empty-${position}`} className="slot" aria-hidden="true" />;
-            const highlighted = helpRemove && position === count - 1 ? " hint-target" : "";
+      <div className="stamp-workspace">
+        <div className="stamp-delivery">
+          <div className={`envelope${demo ? " two-slots" : ""}${large ? " five-columns" : ""}${game.phase === "correct" ? " sent-envelope" : ""}`} role="group" aria-label={`信封，已贴 ${count} 张邮票`}>
+            {visibleStamps.map((position) => {
+              const id = game.placed[position];
+              if (id === undefined) return <div key={`empty-${position}`} className="slot" aria-hidden="true" />;
+              const highlighted = helpRemove && position === count - 1 ? " hint-target" : "";
+              return (
+                <button
+                  type="button"
+                  key={id}
+                  id={`slot-${id}`}
+                  className={`slot filled${highlighted}`}
+                  data-added={id === game.addedStamp ? true : undefined}
+                  aria-label={`第 ${position + 1} 张邮票，点一下取回`}
+                  disabled={demo || answered}
+                  onClick={() => onRemoveStamp(id)}
+                >
+                  <StampPicture id={id} />
+                  <span className="stamp-number" aria-hidden="true">{position + 1}</span>
+                </button>
+              );
+            })}
+          </div>
+          {game.phase === "correct" && <DeliveryFlight />}
+        </div>
+        <div className={`stamp-tray${demo ? " two-slots" : ""}${large ? " five-columns" : ""}`} role="group" aria-label="邮票盒">
+          {visibleStamps.map((id) => {
+            const used = game.placed.includes(id);
+            const highlight = (game.phase === "demo" || helpAdd) && nextStamp === id ? " hint-target" : "";
             return (
               <button
                 type="button"
                 key={id}
-                id={`slot-${id}`}
-                className={`slot filled${highlighted}`}
-                data-added={id === game.addedStamp ? true : undefined}
-                aria-label={`第 ${position + 1} 张邮票，点一下取回`}
-                disabled={demo || answered}
-                onClick={() => onRemoveStamp(id)}
+                id={`stamp-${id}`}
+                className={`stamp${used ? " in-place" : ""}${highlight}`}
+                aria-label={`贴第 ${id + 1} 张邮票`}
+                disabled={used || answered}
+                onClick={() => onAddStamp(id)}
               >
-                <StampPicture id={id} />
-                <span className="stamp-number" aria-hidden="true">{position + 1}</span>
+                {used ? <span aria-hidden="true">·</span> : <StampPicture id={id} />}
               </button>
             );
           })}
         </div>
-        {game.phase === "correct" && <DeliveryFlight />}
-      </div>
-      <div className={`stamp-tray${demo ? " two-slots" : ""}${large ? " five-columns" : ""}`} role="group" aria-label="邮票盒">
-        {visibleStamps.map((id) => {
-          const used = game.placed.includes(id);
-          const highlight = (game.phase === "demo" || helpAdd) && nextStamp === id ? " hint-target" : "";
-          return (
-            <button
-              type="button"
-              key={id}
-              id={`stamp-${id}`}
-              className={`stamp${used ? " in-place" : ""}${highlight}`}
-              aria-label={`贴第 ${id + 1} 张邮票`}
-              disabled={used || answered}
-              onClick={() => onAddStamp(id)}
-            >
-              {used ? <span aria-hidden="true">·</span> : <StampPicture id={id} />}
-            </button>
-          );
-        })}
       </div>
       {next && <div className="game-controls">{next}</div>}
     </>

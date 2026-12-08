@@ -9,6 +9,7 @@ import mailSorting from "../games/mail-sorting/index.js";
 import orchardCounting from "../games/orchard-counting/index.js";
 import parcelTrain from "../games/parcel-train/index.js";
 import stampPostOffice from "../games/stamp-post-office/index.js";
+import { vocabularyBook, wordBuilder, wordMemory } from "../games/word-learning/index.js";
 import { goodnightBook, storyBookHref, storyBooks, storyShelfHref } from "../stories/bookCatalog.js";
 
 export const homeHref = "#/";
@@ -17,10 +18,10 @@ export const subjects = [
   {
     id: "english",
     title: "学英语",
-    description: "听单词，认识新朋友",
+    description: "分级认单词，听一听、翻一翻、拼一拼",
     theme: "english",
     icon: "headphones",
-    games: [englishPostOffice, animalGifts, letterMatch],
+    games: [vocabularyBook, wordMemory, wordBuilder, englishPostOffice, animalGifts, letterMatch],
   },
   {
     id: "data",

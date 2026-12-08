@@ -11,7 +11,7 @@ export default defineConfig({
       entry: fileURLToPath(new URL("./src/games/shared/sceneRenderers.js", import.meta.url)),
       name: "ForestCargo3D",
       formats: ["iife"],
-      fileName: () => "cargo-renderer.js",
+      fileName: () => "cargo-renderer-v2.js",
     },
   },
 });

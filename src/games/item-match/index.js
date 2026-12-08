@@ -1,9 +1,10 @@
-import { LetterMatchGame, NumberMatchGame } from "./ItemMatchGame.jsx";
+import { NumberMatchGame } from "./ItemMatchGame.jsx";
+import { LetterMatchGame } from "./LetterMatchGame.jsx";
 
 export const letterMatch = {
   id: "letter-match",
   title: "字母找朋友",
-  description: "帮 A–Z 的大写字母找到小写朋友",
+  description: "送字母信、玩翻牌，帮 A–Z 配成对",
   scene: "forest-clearing",
   icon: "letters",
   Component: LetterMatchGame,

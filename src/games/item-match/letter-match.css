@@ -1,0 +1,118 @@
+.letter-settings {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: 16px;
+}
+.letter-settings .practice-options { margin: 0; }
+.letter-settings [aria-label="玩法"] button { padding-inline: 16px; }
+.letter-settings [aria-label="字母范围"] button { padding-inline: 8px; }
+
+.letter-board {
+  width: min(100%, 448px);
+  margin: 16px auto 0;
+  padding: clamp(8px, 2vw, 16px);
+  border: 1px solid #dddcc4;
+  border-radius: 22px;
+  background: #f1eedc;
+}
+.letter-delivery { display: grid; justify-items: center; gap: 12px; }
+.letter-envelope {
+  width: min(100%, 248px);
+  min-height: 106px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 8px;
+  border-radius: 12px;
+  background: url("/assets/game-scene/stamp-envelope.webp") center / 100% 100% no-repeat;
+  color: #573d24;
+}
+.letter-prompt { font-size: 15px; font-weight: 750; }
+.letter-glyph { font: 800 clamp(32px, 7vw, 46px)/1.06 Verdana, var(--sans); }
+.letter-envelope .letter-glyph {
+  min-width: 60px;
+  padding: 2px 7px;
+  border: 1px dashed #9e6c43;
+  border-radius: 7px;
+  background: #fffcf0;
+}
+.letter-choices {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.letter-tile {
+  position: relative;
+  min-width: 0;
+  min-height: 66px;
+  display: grid;
+  place-content: center;
+  padding: 5px;
+  border: 1px solid #91ae97;
+  border-radius: 12px;
+  background: #fbfdf4;
+  color: #294f3c;
+  box-shadow: 0 2px 0 #48644b30;
+}
+.letter-choices .letter-tile { border-radius: 22px 22px 9px 9px; }
+.letter-choices .letter-tile::before {
+  content: "";
+  width: 20px;
+  height: 3px;
+  margin: 0 auto 3px;
+  border-radius: 4px;
+  background: #8ba190;
+}
+.letter-memory {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.letter-tile[data-state="hidden"] {
+  border-color: #528069;
+  background: repeating-linear-gradient(135deg, #dcebdc 0 8px, #e5f0e1 8px 16px);
+  color: #36624b;
+}
+.letter-tile:not([aria-disabled="true"]):hover { border-color: #32634a; background: #e8f2e2; }
+.letter-tile[aria-disabled="true"] { cursor: default; }
+.letter-tile[data-state="retry"] { border-color: #a97542; background: #f7e9d5; }
+.letter-tile[data-state="matched"] { border-color: #548464; background: #dcedd8; }
+.letter-tile .choice-check {
+  inset: 3px 3px auto auto;
+  width: 17px;
+  height: 17px;
+  font-size: 12px;
+}
+.letter-match .letter-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px 16px;
+  min-height: 48px;
+  margin-top: 10px;
+}
+.letter-footer > :is(.progress-feedback, .game-controls) { margin: 0; }
+.letter-board:focus-visible, .letter-envelope:focus-visible { outline: 2px solid #33674b; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .letter-tile[data-state="revealed"] .letter-glyph { animation: letter-reveal var(--motion-enter); }
+  @keyframes letter-reveal { from { transform: rotateY(75deg); } }
+}
+
+@media (max-width: 440px) {
+  .letter-settings [aria-label="字母范围"] { gap: 4px; }
+  .letter-settings [aria-label="字母范围"] button { min-width: 44px; padding-inline: 4px; }
+  .letter-tile { min-height: 60px; }
+}
+
+@media (min-width: 721px) and (max-width: 1366px) and (max-height: 760px) {
+  .letter-settings, .letter-board { margin-top: 10px; }
+  .letter-tile { min-height: 56px; }
+}

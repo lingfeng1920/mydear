@@ -1,5 +1,7 @@
 import { assetUrl } from "../assetUrl.js";
 
+const updatedWordClips = new Set(["banana", "duck", "fish", "kite", "pear", "pig"]);
+
 export function createNarrator({ onClipChange, onError }) {
   let player;
   let enabled = true;
@@ -42,7 +44,8 @@ export function createNarrator({ onClipChange, onError }) {
 
       player.onended = () => finish(false);
       player.onerror = () => finish(true);
-      player.src = assetUrl(`audio/${clip}.wav?v=4`);
+      const version = updatedWordClips.has(clip) ? 5 : 4;
+      player.src = assetUrl(`audio/${clip}.wav?v=${version}`);
       player.play().catch(() => finish(true));
     }
 

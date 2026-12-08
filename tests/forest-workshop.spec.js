@@ -82,18 +82,104 @@ test("a touch drag snaps a puzzle piece onto the board on a narrow screen", asyn
   }
 });
 
-test("letter and number matching have separate entries and retain progress after a wrong pair", async ({ page }) => {
+test("letter delivery alternates cases and lets the player correct a wrong delivery", async ({ page }) => {
   await page.goto("/#/english");
   await page.getByRole("link", { name: /字母找朋友/ }).click();
-  await page.getByRole("button", { name: "大写 A", exact: true }).click();
-  await page.getByRole("button", { name: "小写 b", exact: true }).click();
-  await expect(page.getByText("再找找它对应的小写字母。")).toBeVisible();
-  await page.getByRole("button", { name: "小写 a", exact: true }).click();
-  await expect(page.getByText("已配 1 / 5 对")).toBeVisible();
   await page.getByRole("button", { name: "U–Z", exact: true }).click();
-  await expect(page.getByRole("button", { name: "大写 Z", exact: true })).toBeVisible();
+  const envelope = page.getByRole("heading", { name: /找它的.*朋友/ });
+  const delivered = new Set();
+  for (let index = 0; index < 6; index += 1) {
+    const uppercase = index % 2 === 0;
+    const friendCase = uppercase ? "小写" : "大写";
+    await expect(envelope).toContainText(`找它的${friendCase}朋友`);
+    const glyph = await envelope.locator("[lang=en]").innerText();
+    expect(glyph).toMatch(uppercase ? /^[U-Z]$/ : /^[u-z]$/);
+    delivered.add(glyph.toUpperCase());
+    const choices = page.getByRole("group", { name: `${friendCase}字母邮筒` }).getByRole("button");
+    const friend = uppercase ? glyph.toLowerCase() : glyph.toUpperCase();
+    const correct = page.getByRole("button", { name: `${friendCase} ${friend}`, exact: true });
+    await expect(choices).toHaveCount(3);
+    expect(new Set(await choices.allTextContents()).size).toBe(3);
+    if (index === 0) {
+      await choices.filter({ hasNotText: new RegExp(`^${friend}$`) }).first().press("Enter");
+      await expect(page.getByRole("status").filter({ hasText: "这封信还没送对" })).toBeVisible();
+      await expect(page.getByText("已送 0 / 6 封")).toBeVisible();
+    }
+    await correct.press("Enter");
+    await expect(correct).toHaveAttribute("data-state", "matched");
+    await expect(page.getByText(`已送 ${index + 1} / 6 封`)).toBeVisible();
+    if (index < 5) {
+      const next = page.getByRole("button", { name: "送下一封" });
+      await expect(next).toBeFocused();
+      await next.press("Enter");
+      await expect(envelope).toBeFocused();
+    }
+  }
+  expect([...delivered].sort().join("")).toBe("UVWXYZ");
+  await expect(page.getByText(/字母信都送到了/)).toBeVisible();
+  await page.getByRole("button", { name: "试试翻牌" }).press("Enter");
+  const memoryBoard = page.getByRole("group", { name: "翻牌区" });
+  await expect(memoryBoard).toBeFocused();
+  await expect(memoryBoard.getByRole("button", { name: /^翻开第/ })).toHaveCount(12);
   await expect(page.getByText("已配 0 / 6 对")).toBeVisible();
+});
 
+test("letter memory hides card faces, keeps pairs, and clears pending reveals when switching", async ({ page }) => {
+  await page.addInitScript(() => { Math.random = () => 0; });
+  await page.clock.install();
+  await page.goto("/#/english/letter-match");
+  await page.getByRole("button", { name: "翻牌挑战" }).click();
+  const board = page.getByRole("group", { name: "翻牌区" });
+  const card = (index) => board.getByRole("button").nth(index);
+  await expect(board.getByRole("button", { name: /^翻开第/ })).toHaveCount(10);
+  await expect(board.locator("[lang=en]")).toHaveCount(0);
+
+  await card(0).press("Enter");
+  await expect(card(0)).toHaveAccessibleName("第 1 张，小写 a");
+  await card(0).press("Enter");
+  await card(1).press("Enter");
+  await expect(page.getByText("这两张还不是一对。")).toBeVisible();
+  await expect(card(2)).toBeDisabled();
+  await card(2).press("Enter");
+  await expect(card(2)).toHaveAccessibleName("翻开第 3 张卡");
+  await page.clock.runFor(1600);
+  await expect(board.locator("[lang=en]")).toHaveCount(0);
+
+  for (const [pair, [first, second]] of [[0, 9], [1, 2], [3, 4], [5, 6], [7, 8]].entries()) {
+    await card(first).click();
+    await card(second).click();
+    await expect(card(first)).toHaveAccessibleName(/已配对/);
+    await expect(card(second)).toHaveAccessibleName(/已配对/);
+    await expect(card(first)).toHaveAttribute("tabindex", "-1");
+    await expect(card(second)).toHaveAttribute("tabindex", "-1");
+    await expect(page.getByText(`已配 ${pair + 1} / 5 对`)).toBeVisible();
+  }
+  await expect(page.getByText(/字母朋友都找到了/)).toBeVisible();
+  await page.getByRole("button", { name: "再玩一遍" }).press("Enter");
+  await expect(board).toBeFocused();
+  await expect(board.locator("[lang=en]")).toHaveCount(0);
+
+  await card(0).press("Enter");
+  await card(1).press("Enter");
+  await page.getByRole("button", { name: "U–Z", exact: true }).click();
+  await page.keyboard.press("Tab");
+  await expect(card(0)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.clock.runFor(1600);
+  await expect(card(0)).toHaveAccessibleName("第 1 张，小写 u");
+  await expect(page.getByText("已配 0 / 6 对")).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(card(1)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("这两张还不是一对。")).toBeVisible();
+  await page.getByRole("button", { name: "送字母信" }).click();
+  await page.clock.runFor(1600);
+  await expect(board).toHaveCount(0);
+  await expect(page.getByText("已送 0 / 6 封")).toBeVisible();
+  await expect(page.locator(".letter-footer .progress-feedback")).toBeEmpty();
+});
+
+test("number matching retains progress after a wrong pair and supports the smallest screen", async ({ page }) => {
   await page.setViewportSize({ width: 280, height: 760 });
   await page.goto("/#/data");
   await page.getByRole("link", { name: /数字找朋友/ }).click();
@@ -246,7 +332,18 @@ test("all five new games load local assets and respond from the offline file", a
     await expect.poll(() => page.locator(".game-surface img").evaluateAll(
       (images) => images.every((image) => image.complete && image.naturalWidth > 0),
     )).toBe(true);
-    if (route === "data/number-match") {
+    if (route === "english/letter-match") {
+      const envelopeArt = await page.locator(".letter-envelope").evaluate(async (envelope) => {
+        const image = new Image();
+        image.src = getComputedStyle(envelope).backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+        await image.decode();
+        return new URL(image.src).pathname.split("/").at(-1);
+      });
+      expect(envelopeArt).toBe("stamp-envelope.webp");
+      await page.getByRole("button", { name: "翻牌挑战", exact: true }).click();
+      await page.getByRole("button", { name: "翻开第 1 张卡", exact: true }).click();
+      await expect(page.getByRole("button", { name: /^第 1 张，[大小]写/ })).toBeVisible();
+    } else if (route === "data/number-match") {
       const art = await page.locator(".match-card").evaluateAll(async (cards) => {
         const sources = new Set(cards.map((card) => getComputedStyle(card).backgroundImage.match(/url\("([^"]+)"\)/)?.[1]));
         return Promise.all([...sources].map(async (source) => {

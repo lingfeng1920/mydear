@@ -299,7 +299,7 @@ test("离线 WebGL 绘制新版插画，飞机移动和回退正常", async () =
     }
     const renderers = [];
     page.on("request", (request) => {
-      if (request.url().endsWith("/cargo-renderer.js")) renderers.push(request.url());
+      if (request.url().endsWith("/cargo-renderer-v2.js")) renderers.push(request.url());
     });
     await page.goto(`${offlinePage}#/data`);
     await expect(page.locator("#game-air-mail")).toBeVisible();

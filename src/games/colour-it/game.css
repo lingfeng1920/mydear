@@ -6,6 +6,9 @@
   border-radius: 17px;
   background: #fffdf4;
   box-shadow: 0 4px 0 #c8b78966;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .trace-canvas {
   display: block;
@@ -13,7 +16,6 @@
   height: auto;
   border-radius: 9px;
   background: repeating-linear-gradient(0deg, transparent 0 23px, #ede1c644 23px 24px);
-  touch-action: none;
   cursor: crosshair;
 }
 .trace-palette {
@@ -45,3 +47,16 @@
   font-weight: 800;
 }
 .colour-it .game-controls button:disabled { opacity: .52; }
+
+@media (min-width: 721px) and (max-width: 1366px) and (max-height: 1024px) {
+  .trace-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 10px clamp(16px, 3vw, 32px);
+    margin-top: 16px;
+  }
+  .trace-workspace > :not(.trace-paper) { grid-column: 1; margin-block: 0; }
+  .trace-workspace .trace-paper { grid-area: 1 / 2 / span 5; margin-block: 0; }
+  .trace-workspace .game-controls { margin-top: 0; }
+}

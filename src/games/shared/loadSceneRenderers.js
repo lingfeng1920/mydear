@@ -10,7 +10,7 @@ export function loadSceneRenderer(exportName) {
     // A classic script can load beside the game from either HTTP or file://.
     pending = new Promise((resolve) => {
       const script = document.createElement("script");
-      script.src = assetUrl("cargo-renderer.js");
+      script.src = assetUrl("cargo-renderer-v2.js");
 
       function finish(renderers) {
         script.remove();
