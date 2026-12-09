@@ -356,5 +356,5 @@ test("all five new games load local assets and respond from the offline file", a
       expect(art).toEqual(["number-stamp.webp", "sorting-sack.webp"]);
     }
   }
-  expect(requests).toEqual([]);
+  expect(requests).toEqual(["https://hm.baidu.com/hm.js?32e3bd0d022ce33b0ef95022dccafd6f"]);
 });

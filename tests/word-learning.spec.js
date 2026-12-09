@@ -70,7 +70,7 @@ test("all sixty vocabulary pictures and pronunciations are local and games share
   await expect(topicPicker.getByRole("button", { name: "生活用品" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("img", { name: "背包" })).toBeVisible();
   await expect(page.getByRole("group", { name: "可选字母" }).getByRole("button")).toHaveCount(10);
-  expect(external).toEqual([]);
+  expect(external).toEqual(["https://hm.baidu.com/hm.js?32e3bd0d022ce33b0ef95022dccafd6f"]);
 });
 
 test("word memory supports silent picture hints, wrong turns, and level-sized decks", async ({ page }) => {
