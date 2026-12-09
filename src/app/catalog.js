@@ -8,6 +8,7 @@ import { letterMatch, numberMatch } from "../games/item-match/index.js";
 import mailSorting from "../games/mail-sorting/index.js";
 import orchardCounting from "../games/orchard-counting/index.js";
 import parcelTrain from "../games/parcel-train/index.js";
+import rabbitCare from "../games/rabbit-care/index.js";
 import stampPostOffice from "../games/stamp-post-office/index.js";
 import { vocabularyBook, wordBuilder, wordMemory } from "../games/word-learning/index.js";
 import { goodnightBook, storyBookHref, storyBooks, storyShelfHref } from "../stories/bookCatalog.js";
@@ -34,10 +35,10 @@ export const subjects = [
   {
     id: "explore",
     title: "森林工坊",
-    description: "拼森林，画邮票",
+    description: "拼森林，画邮票，照料小兔",
     theme: "explore",
     icon: "puzzle",
-    games: [forestPuzzle, colourIt],
+    games: [forestPuzzle, colourIt, rabbitCare],
   },
 ];
 

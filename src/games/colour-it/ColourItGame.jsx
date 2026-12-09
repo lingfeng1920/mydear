@@ -5,6 +5,10 @@ import "./game.css";
 
 const width = 240;
 const height = 200;
+const traceTolerance = {
+  touch: { start: 27, path: 19, endpoint: 19 },
+  precise: { start: 15, path: 13, endpoint: 3 },
+};
 const colours = [
   { id: "red", label: "红色", value: "#bd4847" },
   { id: "orange", label: "橙色", value: "#b85b20" },
@@ -66,13 +70,13 @@ function canvasPoint(event) {
   return [(event.clientX - bounds.left) / bounds.width * width, (event.clientY - bounds.top) / bounds.height * height];
 }
 
-function alongSegment([x, y], [startX, startY], [endX, endY], minimum) {
+function alongSegment([x, y], [startX, startY], [endX, endY], minimum, endTolerance) {
   const dx = endX - startX;
   const dy = endY - startY;
   const squaredLength = dx * dx + dy * dy;
   const projection = ((x - startX) * dx + (y - startY) * dy) / squaredLength;
   const fraction = Math.max(minimum, projection);
-  if (fraction > 1 && Math.hypot(x - endX, y - endY) > 3) return null;
+  if (fraction > 1 && Math.hypot(x - endX, y - endY) > endTolerance) return null;
   const bounded = Math.min(1, fraction);
   return {
     fraction: bounded,
@@ -126,15 +130,15 @@ export default function ColourItGame({ narrator, ...navigation }) {
     if (next.stroke === template.strokes.length) narrator.speak(["success"]);
   }
 
-  function traceSegment(from, to) {
+  function traceSegment(from, to, { path, endpoint }) {
     const { stroke, point } = traceRef.current;
     const points = template.strokes[stroke];
     if (!points) return;
     let next = point;
     let fraction = 0;
     while (next < points.length) {
-      const closest = alongSegment(points[next], from, to, fraction);
-      if (!closest || closest.distance > 13) break;
+      const closest = alongSegment(points[next], from, to, fraction, endpoint);
+      if (!closest || closest.distance > path) break;
       fraction = closest.fraction;
       next += 1;
     }
@@ -146,19 +150,26 @@ export default function ColourItGame({ narrator, ...navigation }) {
     const target = template.strokes[stroke]?.[index];
     if (!event.isPrimary || event.button !== 0 || !target) return;
     const point = canvasPoint(event);
-    if (Math.hypot(point[0] - target[0], point[1] - target[1]) > 15) return;
-    pointer.current = { id: event.pointerId, point };
+    const tolerance = event.pointerType === "touch" ? traceTolerance.touch : traceTolerance.precise;
+    if (Math.hypot(point[0] - target[0], point[1] - target[1]) > tolerance.start) return;
+    pointer.current = { id: event.pointerId, point, tolerance };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
 
   function movePointer(event) {
     const activePointer = pointer.current;
     if (activePointer?.id !== event.pointerId) return;
-    const point = canvasPoint(event);
+    const [x, y] = canvasPoint(event);
     const previous = activePointer.point;
-    if (point[0] === previous[0] && point[1] === previous[1]) return;
-    traceSegment(previous, point);
+    // Break the segment at the edge so re-entering cannot connect across the drawing.
+    if (x < 0 || x > width || y < 0 || y > height) {
+      activePointer.point = null;
+      return;
+    }
+    const point = [x, y];
     activePointer.point = point;
+    if (!previous || (x === previous[0] && y === previous[1])) return;
+    traceSegment(previous, point, activePointer.tolerance);
   }
 
   function clearPointer(event) {

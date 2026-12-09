@@ -69,70 +69,76 @@ export default function WordBuilderGame({ ref, selection, setSelection, narrator
       progress={round.finished ? `完成 ${topic.words.length} 个单词` : `第 ${round.index + 1} / ${topic.words.length} 个词`}
     >
       <VocabularyLevelPicker selection={selection} onChange={(next) => start(next, 0)} />
-      <div className="word-builder-picture" role="img" aria-label={wordLabel(round.word)}>
-        <WordPicture word={round.word} />
-        <span aria-hidden="true">{wordLabel(round.word)}</span>
-      </div>
-      <ListenButton onClick={() => { enableSound(); replay(); }} />
-      <div className="word-builder-slots" role="group" aria-label="拼写位置">
-        {[...round.word].map((letter, index) => {
-          const filled = index < round.used.length;
-          const current = index === round.used.length;
-          const visible = filled || guide || (current && round.mistakes >= 2);
-          return (
-            <span
-              key={index}
-              className="word-builder-slot"
-              lang="en"
-              data-filled={filled || undefined}
-              data-current={current || undefined}
-              aria-label={visible ? undefined : "空格"}
-            >
-              {visible ? letter : "·"}
-            </span>
-          );
-        })}
-      </div>
-      {!round.finished && (
-        <div className="word-builder-tiles" role="group" aria-label="可选字母">
-          {round.tiles.map((tile) => {
-            const used = round.used.includes(tile.id);
-            return (
-              <button
-                type="button"
-                key={tile.id}
-                id={`word-tile-${tile.id}`}
-                className="word-builder-letter"
-                aria-label={tile.letter}
-                lang="en"
-                disabled={used || solved}
-                data-used={used || undefined}
-                onClick={() => choose(tile)}
-              >
-                {tile.letter}
-              </button>
-            );
-          })}
+      <div className="word-builder-workspace">
+        <div>
+          <div className="word-builder-picture" role="img" aria-label={wordLabel(round.word)}>
+            <WordPicture word={round.word} />
+            <span aria-hidden="true">{wordLabel(round.word)}</span>
+          </div>
+          <ListenButton onClick={() => { enableSound(); replay(); }} />
         </div>
-      )}
-      <p className="progress-feedback" role="status">{round.feedback}</p>
-      <div className="game-controls">
-        {round.finished ? (
-          <>
-            <GameButton action="word-builder-repeat" onClick={() => start(selection, 0, true)}>再拼一轮</GameButton>
-            {nextSelection && (
-              <button className="secondary-button" type="button" onClick={() => start(nextSelection, 0, true)}>
-                {nextSelection.level === level ? "下一个主题" : "下一个等级"}
+        <div>
+          <div className="word-builder-slots" role="group" aria-label="拼写位置">
+            {[...round.word].map((letter, index) => {
+              const filled = index < round.used.length;
+              const current = index === round.used.length;
+              const visible = filled || guide || (current && round.mistakes >= 2);
+              return (
+                <span
+                  key={index}
+                  className="word-builder-slot"
+                  lang="en"
+                  data-filled={filled || undefined}
+                  data-current={current || undefined}
+                  aria-label={visible ? undefined : "空格"}
+                >
+                  {visible ? letter : "·"}
+                </span>
+              );
+            })}
+          </div>
+          {!round.finished && (
+            <div className="word-builder-tiles" role="group" aria-label="可选字母">
+              {round.tiles.map((tile) => {
+                const used = round.used.includes(tile.id);
+                return (
+                  <button
+                    type="button"
+                    key={tile.id}
+                    id={`word-tile-${tile.id}`}
+                    className="word-builder-letter"
+                    aria-label={tile.letter}
+                    lang="en"
+                    disabled={used || solved}
+                    data-used={used || undefined}
+                    onClick={() => choose(tile)}
+                  >
+                    {tile.letter}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          <p className="progress-feedback" role="status">{round.feedback}</p>
+          <div className="game-controls">
+            {round.finished ? (
+              <>
+                <GameButton action="word-builder-repeat" onClick={() => start(selection, 0, true)}>再拼一轮</GameButton>
+                {nextSelection && (
+                  <button className="secondary-button" type="button" onClick={() => start(nextSelection, 0, true)}>
+                    {nextSelection.level === level ? "下一个主题" : "下一个等级"}
+                  </button>
+                )}
+              </>
+            ) : solved ? (
+              <GameButton action="word-builder-next" onClick={next}>{lastWord ? "完成这个主题" : "下一个词"}</GameButton>
+            ) : (
+              <button className="secondary-button" type="button" aria-pressed={guide} onClick={() => setGuide(!guide)}>
+                拼写提示
               </button>
             )}
-          </>
-        ) : solved ? (
-          <GameButton action="word-builder-next" onClick={next}>{lastWord ? "完成这个主题" : "下一个词"}</GameButton>
-        ) : (
-          <button className="secondary-button" type="button" aria-pressed={guide} onClick={() => setGuide(!guide)}>
-            拼写提示
-          </button>
-        )}
+          </div>
+        </div>
       </div>
     </PracticeLayout>
   );

@@ -18,6 +18,7 @@ export function CardIcon({ name }) {
   if (name === "letters") return <span className="mini-stamp">A a</span>;
   if (name === "puzzle") return <span className="mini-activity">🧩</span>;
   if (name === "brush") return <span className="mini-activity">🖍️</span>;
+  if (name === "rabbit") return <span className="mini-activity">🐇</span>;
   return <Icon name={name} />;
 }
 

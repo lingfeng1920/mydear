@@ -85,6 +85,7 @@ h1, h2, p { margin: 0; }
 .sound-switch:hover { background: #e9eddf; }
 .sound-switch[aria-pressed="false"] .icon-volume::after { transform: rotate(-38deg); border: 0; height: 2px; width: 16px; background: currentColor; border-radius: 1px; top: 8px; left: 3px; }
 .page { padding-block: 31px 50px; }
+html:has(.game-page) { overscroll-behavior-y: none; }
 .page.game-page {
   --scene-art: url("/assets/game-scene/forest-clearing.webp");
   --scene-wash: #eaf1dd66;

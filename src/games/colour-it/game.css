@@ -48,6 +48,22 @@
 }
 .colour-it .game-controls button:disabled { opacity: .52; }
 
+@media (max-width: 575px) {
+  .colour-it .game-surface { padding: 16px 12px; }
+  .trace-workspace > .practice-options { margin-top: 8px; }
+  .trace-workspace > .practice-options:nth-child(2) {
+    display: grid;
+    --trace-option-gap: 4px;
+    grid-template-columns: repeat(auto-fit, minmax(max(44px, calc((100% - 4 * var(--trace-option-gap)) / 5)), 1fr));
+    gap: var(--trace-option-gap);
+  }
+  .trace-workspace > .practice-options:nth-child(2) > button {
+    min-width: 0;
+    padding-inline: 2px;
+  }
+  .trace-paper { margin-top: 10px; }
+}
+
 @media (min-width: 721px) and (max-width: 1366px) and (max-height: 1024px) {
   .trace-workspace {
     display: grid;

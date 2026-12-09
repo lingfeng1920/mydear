@@ -127,31 +127,31 @@ export default function WordMemoryGame({ ref, selection, setSelection, narrator,
           );
         })}
       </div>
-      <div className="game-controls">
-        {round.lastWord && <ListenButton onClick={() => { enableSound(); replay(); }} />}
-        {soundEnabled && (
-          <button className="secondary-button" type="button" aria-pressed={pictureHints} onClick={() => setPictureHints(!pictureHints)}>
-            看图提示
-          </button>
-        )}
-      </div>
-      <p className="progress-feedback" role="status">{round.feedback}</p>
-      {mismatch && (
+      <div className="practice-footer">
         <div className="game-controls">
-          <GameButton action="memory-cover" onClick={() => cover(`memory-${round.opened[0].id}`)}>盖回去，再试</GameButton>
-        </div>
-      )}
-      {complete && (
-        <div className="game-controls">
-          <GameButton action="memory-repeat" onClick={() => start(selection, round.group, true)}>再玩这组</GameButton>
-          <button className="secondary-button" type="button" onClick={() => start(selection, (round.group + 1) % groupCount, true)}>换一组词</button>
-          {lastGroup && nextSelection && (
-            <button className="secondary-button" type="button" onClick={() => start(nextSelection, 0, true)}>
-              {nextSelection.level === level ? "下一个主题" : "下一个等级"}
+          {round.lastWord && <ListenButton onClick={() => { enableSound(); replay(); }} />}
+          {soundEnabled && (
+            <button className="secondary-button" type="button" aria-pressed={pictureHints} onClick={() => setPictureHints(!pictureHints)}>
+              看图提示
             </button>
           )}
+          {mismatch && (
+            <GameButton action="memory-cover" onClick={() => cover(`memory-${round.opened[0].id}`)}>盖回去，再试</GameButton>
+          )}
+          {complete && (
+            <>
+              <GameButton action="memory-repeat" onClick={() => start(selection, round.group, true)}>再玩这组</GameButton>
+              <button className="secondary-button" type="button" onClick={() => start(selection, (round.group + 1) % groupCount, true)}>换一组词</button>
+              {lastGroup && nextSelection && (
+                <button className="secondary-button" type="button" onClick={() => start(nextSelection, 0, true)}>
+                  {nextSelection.level === level ? "下一个主题" : "下一个等级"}
+                </button>
+              )}
+            </>
+          )}
         </div>
-      )}
+        <p className="progress-feedback" role="status">{round.feedback}</p>
+      </div>
     </PracticeLayout>
   );
 }

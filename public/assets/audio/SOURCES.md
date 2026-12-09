@@ -20,6 +20,8 @@ edge-tts --voice zh-CN-XiaoxiaoNeural --rate=-6% --pitch=-2Hz --volume=+0% --tex
 
 小飞机送信的示范、关卡提示、取信和多站进度、重试、通关录音（`air-*.wav`）使用相同的合成与音量参数。送达时复用 `success.wav`。
 
+「照料新来的小兔」的开场提示 `rabbit-care-intro.wav` 和喂食反馈 `rabbit-care-fed.wav` 沿用同一晓晓音色、合成参数和导出规格。
+
 睡前故事《小狐狸送出最后一封晚安信》的 `../stories/goodnight-letter.wav` 使用相同的晓晓音色、合成参数和音量处理。13 段旁白按五幕拼接并加入停顿。字幕以合成后音轨的片段起点为准，踏上木桥、递信、挂灯笼和熄灯等动作按旁白的逐词时间点编排。
 
 ## 英文单词
