@@ -6,6 +6,7 @@ import fireflyMail from "../games/firefly-mail/index.js";
 import forestPuzzle from "../games/forest-puzzle/index.js";
 import { letterMatch, numberMatch } from "../games/item-match/index.js";
 import mailSorting from "../games/mail-sorting/index.js";
+import meteorPostcard from "../games/meteor-postcard/index.js";
 import orchardCounting from "../games/orchard-counting/index.js";
 import parcelTrain from "../games/parcel-train/index.js";
 import rabbitCare from "../games/rabbit-care/index.js";
@@ -35,10 +36,10 @@ export const subjects = [
   {
     id: "explore",
     title: "森林工坊",
-    description: "拼森林，画邮票，照料小兔",
+    description: "拼森林，画邮票，照料小兔，找流星",
     theme: "explore",
     icon: "puzzle",
-    games: [forestPuzzle, colourIt, rabbitCare],
+    games: [forestPuzzle, colourIt, rabbitCare, meteorPostcard],
   },
 ];
 

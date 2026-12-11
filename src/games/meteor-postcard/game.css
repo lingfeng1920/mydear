@@ -1,0 +1,113 @@
+.meteor-postcard {
+  width: min(960px, 100%);
+}
+
+.meteor-postcard .meteor-postcard-layout {
+  display: grid;
+  grid-template-areas: "heading" "board" "controls";
+  gap: 14px;
+  padding: clamp(12px, 3vw, 20px);
+}
+
+.meteor-postcard-heading { grid-area: heading; }
+.meteor-postcard-heading .game-heading { font-size: clamp(28px, 4.6vw, 39px); }
+.meteor-postcard-heading .game-hint { margin-top: 7px; }
+
+.meteor-postcard-board {
+  grid-area: board;
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: clamp(10px, 2vw, 16px);
+  background: #080b13;
+}
+
+.meteor-postcard-board img { display: block; width: 100%; height: auto; user-select: none; }
+.meteor-postcard-board img:focus-visible { outline: 3px solid #a6e6db; outline-offset: -4px; }
+
+.meteor-postcard-targets {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.meteor-postcard-targets .meteor-hit { pointer-events: all; cursor: pointer; touch-action: manipulation; }
+.meteor-postcard-highlight { visibility: hidden; pointer-events: none; }
+.meteor-postcard-targets [data-selected="true"] .meteor-postcard-highlight { visibility: visible; }
+
+.meteor-postcard-controls {
+  grid-area: controls;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+
+.meteor-postcard-feedback { color: #2e5f54; font-size: 17px; font-weight: 760; }
+
+.meteor-postcard-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.meteor-postcard-choices button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 2px solid #d6e0d8;
+  border-radius: 11px;
+  background: #f0f5ed;
+  color: #274d46;
+  font-weight: 730;
+  font-variant-numeric: tabular-nums;
+}
+
+.meteor-postcard-choices button[aria-pressed="true"] {
+  border-color: #32675a;
+  background: #32675a;
+  color: #fff;
+}
+
+.meteor-postcard-choices button:disabled { opacity: .66; }
+.meteor-postcard .primary-button { min-width: 136px; }
+.meteor-postcard .primary-button:disabled {
+  border-color: #d9ded2;
+  background: #e9eee4;
+  color: #506456;
+  box-shadow: none;
+  transform: none;
+}
+
+.meteor-postcard-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px 22px;
+  width: 100%;
+  margin: 0;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: #f2f4ec;
+}
+
+.meteor-postcard-key dt { color: #405b53; font-size: 14px; }
+.meteor-postcard-key dd { margin: 0; color: #253f38; font-weight: 710; }
+
+@media (min-width: 721px) {
+  .meteor-postcard .meteor-postcard-layout {
+    grid-template-areas: "board heading" "board controls";
+    grid-template-columns: minmax(0, 1fr) clamp(184px, 23vw, 230px);
+    row-gap: 12px;
+    column-gap: clamp(14px, 2vw, 24px);
+    align-items: center;
+    align-content: center;
+  }
+
+  .meteor-postcard-heading { align-self: end; }
+  .meteor-postcard-controls { align-self: start; }
+  .meteor-postcard-choices { display: grid; grid-template-columns: repeat(3, 1fr); }
+}

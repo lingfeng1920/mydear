@@ -21,7 +21,7 @@ const routes = [
   "english/vocabulary-book", "english/word-memory", "english/word-builder",
   "data/post-office", "data/mail-sorting", "data/parcel-train", "data/air-mail",
   "data/firefly-mail", "data/number-match", "data/orchard-counting",
-  "explore/forest-puzzle", "explore/colour-it",
+  "explore/forest-puzzle", "explore/colour-it", "explore/meteor-postcard",
 ];
 
 for (const [orientation, viewport] of [

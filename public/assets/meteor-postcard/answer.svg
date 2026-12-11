@@ -1,0 +1,423 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"
+  xml:lang="zh-CN" role="img" aria-labelledby="postcard-title postcard-description">
+  <title id="postcard-title">流星的来处</title>
+  <desc id="postcard-description">模拟星图。七条青色虚线汇聚在同一个交点，橙色的 03 和 08 为干扰项。</desc>
+  <defs>
+    <style>
+      text {
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      }
+      .number {
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        font-weight: 700;
+      }
+    </style>
+    <radialGradient id="blue-sky" gradientUnits="userSpaceOnUse" cx="258" cy="232" r="620">
+      <stop stop-color="#1d3557" stop-opacity=".62"/>
+      <stop offset=".58" stop-color="#11203a" stop-opacity=".44"/>
+      <stop offset="1" stop-color="#09101e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="violet-sky" gradientUnits="userSpaceOnUse" cx="957" cy="606" r="563">
+      <stop stop-color="#27213d" stop-opacity=".71"/>
+      <stop offset=".62" stop-color="#151627" stop-opacity=".47"/>
+      <stop offset="1" stop-color="#161624" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="meteor-tip" viewBox="0 0 16 12" refX="15" refY="6"
+      markerWidth="16" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1L15 6 1 11 4.5 6Z" fill="#e5f9ff"/>
+    </marker>
+    <marker id="warm-tip" viewBox="0 0 16 12" refX="15" refY="6"
+      markerWidth="16" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1L15 6 1 11 4.5 6Z" fill="#ffd4bd"/>
+    </marker>
+    <linearGradient id="ink-06" gradientUnits="userSpaceOnUse"
+      x1="312" y1="308" x2="232" y2="258">
+      <stop stop-color="#739ccc" stop-opacity=".43"/>
+      <stop offset=".57" stop-color="#9dd9f7" stop-opacity=".92"/>
+      <stop offset="1" stop-color="#e5f9ff"/>
+    </linearGradient>
+    <linearGradient id="ink-02" gradientUnits="userSpaceOnUse"
+      x1="494" y1="282" x2="481" y2="204">
+      <stop stop-color="#739ccc" stop-opacity=".43"/>
+      <stop offset=".57" stop-color="#9dd9f7" stop-opacity=".92"/>
+      <stop offset="1" stop-color="#e5f9ff"/>
+    </linearGradient>
+    <linearGradient id="ink-09" gradientUnits="userSpaceOnUse"
+      x1="758" y1="302" x2="842" y2="254">
+      <stop stop-color="#739ccc" stop-opacity=".43"/>
+      <stop offset=".57" stop-color="#9dd9f7" stop-opacity=".92"/>
+      <stop offset="1" stop-color="#e5f9ff"/>
+    </linearGradient>
+    <linearGradient id="ink-03" gradientUnits="userSpaceOnUse"
+      x1="902" y1="358" x2="956" y2="277">
+      <stop stop-color="#c27361" stop-opacity=".43"/>
+      <stop offset=".57" stop-color="#ffaf88" stop-opacity=".92"/>
+      <stop offset="1" stop-color="#ffd4bd"/>
+    </linearGradient>
+    <linearGradient id="ink-01" gradientUnits="userSpaceOnUse"
+      x1="890" y1="475" x2="990" y2="485">
+      <stop stop-color="#739ccc" stop-opacity=".43"/>
+      <stop offset=".57" stop-color="#9dd9f7" stop-opacity=".92"/>
+      <stop offset="1" stop-color="#e5f9ff"/>
+    </linearGradient>
+    <linearGradient id="ink-07" gradientUnits="userSpaceOnUse"
+      x1="622" y1="557" x2="676" y2="620">
+      <stop stop-color="#739ccc" stop-opacity=".43"/>
+      <stop offset=".57" stop-color="#9dd9f7" stop-opacity=".92"/>
+      <stop offset="1" stop-color="#e5f9ff"/>
+    </linearGradient>
+    <linearGradient id="ink-04" gradientUnits="userSpaceOnUse"
+      x1="452" y1="557" x2="412" y2="627">
+      <stop stop-color="#739ccc" stop-opacity=".43"/>
+      <stop offset=".57" stop-color="#9dd9f7" stop-opacity=".92"/>
+      <stop offset="1" stop-color="#e5f9ff"/>
+    </linearGradient>
+    <linearGradient id="ink-08" gradientUnits="userSpaceOnUse"
+      x1="330" y1="584" x2="234" y2="596">
+      <stop stop-color="#c27361" stop-opacity=".43"/>
+      <stop offset=".57" stop-color="#ffaf88" stop-opacity=".92"/>
+      <stop offset="1" stop-color="#ffd4bd"/>
+    </linearGradient>
+    <linearGradient id="ink-05" gradientUnits="userSpaceOnUse"
+      x1="259" y1="496" x2="151" y2="520">
+      <stop stop-color="#739ccc" stop-opacity=".43"/>
+      <stop offset=".57" stop-color="#9dd9f7" stop-opacity=".92"/>
+      <stop offset="1" stop-color="#e5f9ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="#05060b"/>
+  <rect width="1200" height="800" fill="url(#blue-sky)"/>
+  <rect width="1200" height="800" fill="url(#violet-sky)"/>
+  <g id="stars" fill="#d8e7ff" aria-hidden="true">
+    <circle cx="761" cy="193" r="1.11" opacity="0.29"/>
+    <circle cx="404" cy="380" r="1.28" opacity="0.27"/>
+    <circle cx="575" cy="219" r="1.41" opacity="0.23"/>
+    <circle cx="840" cy="658" r="0.86" opacity="0.53"/>
+    <circle cx="402" cy="181" r="0.75" opacity="0.66"/>
+    <circle cx="485" cy="179" r="0.77" opacity="0.60"/>
+    <circle cx="226" cy="321" r="0.88" opacity="0.49"/>
+    <circle cx="364" cy="180" r="0.77" opacity="0.35"/>
+    <circle cx="899" cy="419" r="1.32" opacity="0.29"/>
+    <circle cx="110" cy="227" r="0.76" opacity="0.38"/>
+    <circle cx="405" cy="214" r="1.22" opacity="0.41"/>
+    <circle cx="495" cy="561" r="0.87" opacity="0.26"/>
+    <circle cx="863" cy="473" r="1.21" opacity="0.44"/>
+    <circle cx="243" cy="646" r="0.80" opacity="0.47"/>
+    <circle cx="531" cy="506" r="1.40" opacity="0.63"/>
+    <circle cx="781" cy="453" r="0.88" opacity="0.36"/>
+    <circle cx="301" cy="651" r="1.26" opacity="0.59"/>
+    <circle cx="800" cy="299" r="1.40" opacity="0.44"/>
+    <circle cx="560" cy="642" r="0.68" opacity="0.32"/>
+    <circle cx="471" cy="301" r="1.19" opacity="0.46"/>
+    <circle cx="639" cy="218" r="0.71" opacity="0.64"/>
+    <circle cx="1028" cy="447" r="1.25" opacity="0.42"/>
+    <circle cx="548" cy="579" r="1.03" opacity="0.42"/>
+    <circle cx="485" cy="156" r="1.42" opacity="0.47"/>
+    <circle cx="439" cy="333" r="1.38" opacity="0.53"/>
+    <circle cx="1066" cy="222" r="1.32" opacity="0.27"/>
+    <circle cx="810" cy="355" r="0.59" opacity="0.58"/>
+    <circle cx="961" cy="606" r="1.43" opacity="0.62"/>
+    <circle cx="693" cy="476" r="1.38" opacity="0.35"/>
+    <circle cx="1117" cy="215" r="1.19" opacity="0.51"/>
+    <circle cx="709" cy="361" r="1.10" opacity="0.41"/>
+    <circle cx="1016" cy="591" r="1.13" opacity="0.57"/>
+    <circle cx="254" cy="448" r="1.37" opacity="0.51"/>
+    <circle cx="244" cy="313" r="1.15" opacity="0.28"/>
+    <circle cx="877" cy="451" r="1.43" opacity="0.55"/>
+    <circle cx="512" cy="594" r="0.67" opacity="0.30"/>
+    <circle cx="530" cy="541" r="0.71" opacity="0.42"/>
+    <circle cx="1017" cy="335" r="1.35" opacity="0.57"/>
+    <circle cx="72" cy="634" r="1.37" opacity="0.42"/>
+    <circle cx="631" cy="394" r="0.94" opacity="0.53"/>
+    <circle cx="87" cy="606" r="0.76" opacity="0.31"/>
+    <circle cx="495" cy="623" r="1.14" opacity="0.43"/>
+    <circle cx="675" cy="670" r="1.31" opacity="0.60"/>
+    <circle cx="558" cy="387" r="0.66" opacity="0.47"/>
+    <circle cx="763" cy="417" r="1.11" opacity="0.22"/>
+    <circle cx="486" cy="318" r="0.63" opacity="0.36"/>
+    <circle cx="996" cy="551" r="1.12" opacity="0.58"/>
+    <circle cx="685" cy="462" r="0.84" opacity="0.62"/>
+    <circle cx="629" cy="549" r="0.88" opacity="0.30"/>
+    <circle cx="366" cy="522" r="0.76" opacity="0.52"/>
+    <circle cx="197" cy="166" r="1.26" opacity="0.52"/>
+    <circle cx="461" cy="523" r="1.25" opacity="0.36"/>
+    <circle cx="890" cy="450" r="0.86" opacity="0.63"/>
+    <circle cx="263" cy="378" r="0.86" opacity="0.46"/>
+    <circle cx="881" cy="539" r="1.07" opacity="0.44"/>
+    <circle cx="661" cy="169" r="0.76" opacity="0.53"/>
+    <circle cx="681" cy="503" r="1.01" opacity="0.40"/>
+    <circle cx="556" cy="489" r="1.15" opacity="0.62"/>
+    <circle cx="854" cy="285" r="1.08" opacity="0.46"/>
+    <circle cx="400" cy="370" r="0.62" opacity="0.33"/>
+    <circle cx="782" cy="395" r="1.42" opacity="0.57"/>
+    <circle cx="437" cy="636" r="0.81" opacity="0.60"/>
+    <circle cx="1051" cy="367" r="0.62" opacity="0.57"/>
+    <circle cx="764" cy="270" r="1.34" opacity="0.41"/>
+    <circle cx="699" cy="267" r="1.34" opacity="0.54"/>
+    <circle cx="950" cy="632" r="1.29" opacity="0.47"/>
+    <circle cx="231" cy="396" r="1.05" opacity="0.54"/>
+    <circle cx="484" cy="338" r="0.76" opacity="0.67"/>
+    <circle cx="166" cy="241" r="1.14" opacity="0.30"/>
+    <circle cx="1045" cy="425" r="1.19" opacity="0.22"/>
+    <circle cx="993" cy="382" r="1.22" opacity="0.55"/>
+    <circle cx="367" cy="252" r="0.89" opacity="0.50"/>
+    <circle cx="461" cy="458" r="1.11" opacity="0.41"/>
+    <circle cx="321" cy="212" r="0.71" opacity="0.44"/>
+    <circle cx="581" cy="472" r="1.32" opacity="0.28"/>
+    <circle cx="567" cy="311" r="0.80" opacity="0.30"/>
+    <circle cx="788" cy="611" r="0.82" opacity="0.64"/>
+    <circle cx="1001" cy="356" r="0.99" opacity="0.37"/>
+    <circle cx="1056" cy="445" r="1.01" opacity="0.22"/>
+    <circle cx="471" cy="584" r="1.07" opacity="0.29"/>
+    <circle cx="587" cy="197" r="0.96" opacity="0.34"/>
+    <circle cx="501" cy="358" r="1.35" opacity="0.43"/>
+    <circle cx="999" cy="543" r="0.58" opacity="0.58"/>
+    <circle cx="69" cy="197" r="1.26" opacity="0.65"/>
+    <circle cx="908" cy="610" r="0.88" opacity="0.29"/>
+    <circle cx="409" cy="550" r="0.68" opacity="0.46"/>
+    <circle cx="203" cy="652" r="1.12" opacity="0.52"/>
+    <circle cx="457" cy="658" r="1.12" opacity="0.25"/>
+    <circle cx="132" cy="420" r="0.62" opacity="0.26"/>
+    <circle cx="286" cy="569" r="0.96" opacity="0.52"/>
+    <circle cx="818" cy="623" r="1.08" opacity="0.35"/>
+    <circle cx="738" cy="373" r="1.05" opacity="0.42"/>
+    <circle cx="155" cy="271" r="0.63" opacity="0.44"/>
+    <circle cx="306" cy="473" r="0.59" opacity="0.62"/>
+    <circle cx="334" cy="456" r="1.16" opacity="0.59"/>
+    <circle cx="789" cy="201" r="1.33" opacity="0.31"/>
+    <circle cx="620" cy="441" r="1.05" opacity="0.41"/>
+    <circle cx="929" cy="595" r="1.39" opacity="0.21"/>
+    <circle cx="338" cy="640" r="0.80" opacity="0.23"/>
+    <circle cx="658" cy="159" r="0.74" opacity="0.42"/>
+    <circle cx="190" cy="478" r="0.79" opacity="0.37"/>
+    <circle cx="549" cy="561" r="1.20" opacity="0.64"/>
+    <circle cx="807" cy="585" r="0.55" opacity="0.56"/>
+    <circle cx="1004" cy="556" r="0.79" opacity="0.36"/>
+    <circle cx="949" cy="671" r="1.42" opacity="0.44"/>
+    <circle cx="407" cy="400" r="1.27" opacity="0.31"/>
+    <circle cx="1068" cy="621" r="0.85" opacity="0.40"/>
+    <circle cx="1065" cy="672" r="0.72" opacity="0.45"/>
+    <circle cx="1099" cy="347" r="0.57" opacity="0.57"/>
+    <circle cx="324" cy="384" r="0.66" opacity="0.27"/>
+    <circle cx="1058" cy="578" r="1.17" opacity="0.29"/>
+    <circle cx="950" cy="564" r="1.38" opacity="0.56"/>
+    <circle cx="370" cy="561" r="0.85" opacity="0.41"/>
+    <circle cx="446" cy="424" r="0.74" opacity="0.33"/>
+    <circle cx="655" cy="559" r="1.02" opacity="0.25"/>
+    <circle cx="226" cy="471" r="1.32" opacity="0.46"/>
+    <circle cx="1127" cy="273" r="0.95" opacity="0.34"/>
+    <circle cx="421" cy="254" r="1.03" opacity="0.49"/>
+    <circle cx="373" cy="544" r="1.29" opacity="0.23"/>
+    <circle cx="276" cy="518" r="1.11" opacity="0.43"/>
+    <circle cx="358" cy="485" r="1.00" opacity="0.61"/>
+    <circle cx="726" cy="595" r="0.68" opacity="0.34"/>
+    <circle cx="1074" cy="460" r="1.16" opacity="0.41"/>
+    <circle cx="622" cy="191" r="0.89" opacity="0.43"/>
+    <circle cx="1095" cy="640" r="1.39" opacity="0.42"/>
+    <circle cx="1063" cy="176" r="1.20" opacity="0.37"/>
+    <circle cx="789" cy="567" r="0.85" opacity="0.46"/>
+    <circle cx="780" cy="527" r="1.00" opacity="0.42"/>
+    <circle cx="906" cy="600" r="1.33" opacity="0.40"/>
+    <circle cx="480" cy="348" r="1.40" opacity="0.48"/>
+    <circle cx="507" cy="642" r="1.07" opacity="0.57"/>
+    <circle cx="115" cy="334" r="1.38" opacity="0.40"/>
+    <circle cx="208" cy="209" r="1.39" opacity="0.60"/>
+    <circle cx="168" cy="364" r="0.97" opacity="0.60"/>
+    <circle cx="98" cy="541" r="0.94" opacity="0.52"/>
+    <circle cx="167" cy="658" r="0.79" opacity="0.68"/>
+    <circle cx="1064" cy="633" r="1.20" opacity="0.35"/>
+    <circle cx="690" cy="526" r="0.87" opacity="0.53"/>
+    <circle cx="734" cy="190" r="1.40" opacity="0.64"/>
+    <circle cx="151" cy="591" r="0.85" opacity="0.28"/>
+    <circle cx="712" cy="598" r="0.98" opacity="0.57"/>
+    <circle cx="382" cy="468" r="0.60" opacity="0.38"/>
+    <circle cx="497" cy="431" r="0.69" opacity="0.32"/>
+    <circle cx="234" cy="343" r="1.17" opacity="0.48"/>
+    <circle cx="931" cy="469" r="0.79" opacity="0.47"/>
+    <circle cx="810" cy="652" r="0.67" opacity="0.43"/>
+    <circle cx="1014" cy="398" r="1.21" opacity="0.67"/>
+    <circle cx="687" cy="542" r="0.60" opacity="0.22"/>
+    <circle cx="425" cy="512" r="1.17" opacity="0.24"/>
+    <circle cx="428" cy="376" r="0.82" opacity="0.60"/>
+    <circle cx="1099" cy="650" r="0.57" opacity="0.52"/>
+    <circle cx="311" cy="387" r="0.68" opacity="0.57"/>
+    <circle cx="302" cy="350" r="1.24" opacity="0.26"/>
+    <circle cx="948" cy="466" r="0.65" opacity="0.62"/>
+    <circle cx="458" cy="402" r="1.01" opacity="0.58"/>
+    <circle cx="883" cy="522" r="0.79" opacity="0.55"/>
+    <circle cx="199" cy="186" r="0.68" opacity="0.66"/>
+    <circle cx="776" cy="366" r="0.99" opacity="0.45"/>
+    <circle cx="573" cy="260" r="0.98" opacity="0.35"/>
+    <circle cx="836" cy="417" r="1.37" opacity="0.39"/>
+    <circle cx="568" cy="671" r="1.41" opacity="0.22"/>
+    <circle cx="558" cy="408" r="0.77" opacity="0.44"/>
+    <circle cx="961" cy="253" r="0.59" opacity="0.20"/>
+    <circle cx="1036" cy="338" r="1.18" opacity="0.63"/>
+    <circle cx="662" cy="465" r="0.88" opacity="0.61"/>
+    <circle cx="409" cy="577" r="0.86" opacity="0.65"/>
+    <circle cx="477" cy="628" r="1.19" opacity="0.31"/>
+    <circle cx="813" cy="563" r="1.09" opacity="0.30"/>
+    <circle cx="318" cy="626" r="1.14" opacity="0.35"/>
+    <circle cx="929" cy="371" r="0.71" opacity="0.65"/>
+    <circle cx="382" cy="340" r="0.94" opacity="0.49"/>
+    <circle cx="1010" cy="634" r="1.20" opacity="0.29"/>
+    <circle cx="285" cy="363" r="0.87" opacity="0.51"/>
+    <circle cx="637" cy="282" r="0.64" opacity="0.42"/>
+    <circle cx="881" cy="329" r="1.44" opacity="0.27"/>
+    <circle cx="430" cy="326" r="0.56" opacity="0.23"/>
+    <circle cx="957" cy="492" r="1.44" opacity="0.65"/>
+    <circle cx="280" cy="455" r="1.30" opacity="0.32"/>
+    <circle cx="758" cy="348" r="0.85" opacity="0.34"/>
+    <circle cx="1095" cy="291" r="1.33" opacity="0.68"/>
+    <circle cx="651" cy="505" r="0.99" opacity="0.26"/>
+    <circle cx="208" cy="375" r="1.07" opacity="0.56"/>
+    <circle cx="1029" cy="376" r="0.99" opacity="0.21"/>
+    <circle cx="139" cy="342" r="0.95" opacity="0.36"/>
+    <circle cx="178" cy="340" r="0.88" opacity="0.59"/>
+    <circle cx="94" cy="615" r="0.89" opacity="0.44"/>
+    <circle cx="133" cy="326" r="1.06" opacity="0.52"/>
+    <circle cx="1123" cy="166" r="0.57" opacity="0.23"/>
+    <circle cx="389" cy="251" r="0.71" opacity="0.65"/>
+    <circle cx="845" cy="232" r="0.94" opacity="0.68"/>
+    <circle cx="368" cy="390" r="1.21" opacity="0.60"/>
+    <circle cx="126" cy="193" r="6" opacity=".07"/>
+    <path d="M126 188l1 4 4 1-4 1-1 4-1-4-4-1 4-1z" opacity="0.77"/>
+    <circle cx="346" cy="229" r="6" opacity=".07"/>
+    <path d="M346 224l1 4 4 1-4 1-1 4-1-4-4-1 4-1z" opacity="0.70"/>
+    <circle cx="658" cy="186" r="6" opacity=".07"/>
+    <path d="M658 181l1 4 4 1-4 1-1 4-1-4-4-1 4-1z" opacity="0.77"/>
+    <circle cx="1078" cy="205" r="6" opacity=".07"/>
+    <path d="M1078 200l1 4 4 1-4 1-1 4-1-4-4-1 4-1z" opacity="0.87"/>
+    <circle cx="118" cy="398" r="6" opacity=".07"/>
+    <path d="M118 393l1 4 4 1-4 1-1 4-1-4-4-1 4-1z" opacity="0.75"/>
+    <circle cx="348" cy="433" r="6" opacity=".07"/>
+    <path d="M348 428l1 4 4 1-4 1-1 4-1-4-4-1 4-1z" opacity="0.75"/>
+    <circle cx="736" cy="375" r="6" opacity=".07"/>
+    <path d="M736 370l1 4 4 1-4 1-1 4-1-4-4-1 4-1z" opacity="0.74"/>
+    <circle cx="1098" cy="416" r="6" opacity=".07"/>
+    <path d="M1098 411l1 4 4 1-4 1-1 4-1-4-4-1 4-1z" opacity="0.69"/>
+    <circle cx="1065" cy="577" r="6" opacity=".07"/>
+    <path d="M1065 572l1 4 4 1-4 1-1 4-1-4-4-1 4-1z" opacity="0.86"/>
+    <circle cx="540" cy="617" r="6" opacity=".07"/>
+    <path d="M540 612l1 4 4 1-4 1-1 4-1-4-4-1 4-1z" opacity="0.65"/>
+    <circle cx="854" cy="620" r="6" opacity=".07"/>
+    <path d="M854 615l1 4 4 1-4 1-1 4-1-4-4-1 4-1z" opacity="0.74"/>
+    <circle cx="142" cy="650" r="6" opacity=".07"/>
+    <path d="M142 645l1 4 4 1-4 1-1 4-1-4-4-1 4-1z" opacity="0.69"/>
+  </g>
+  <rect x="25" y="25" width="1150" height="750" rx="24" fill="none"
+    stroke="#9db7dc" stroke-opacity=".28"/>
+  <path d="M64 139H1136 M64 683H1136" fill="none"
+    stroke="#9db7dc" stroke-opacity=".26"/>
+  <g id="simulation-label">
+    <rect x="983" y="53" width="153" height="44" rx="22" fill="#101928"
+      stroke="#9db7dc" stroke-opacity=".4"/>
+    <path d="M1009 67l2.2 5.8 5.8 2.2-5.8 2.2-2.2 5.8-2.2-5.8-5.8-2.2 5.8-2.2z"
+      fill="#bedafe"/>
+    <text x="1027" y="82" fill="#d0e2f8" font-size="19" letter-spacing="2">模拟星图</text>
+  </g>
+  <text x="64" y="96" fill="#f6f3ec" font-size="49" font-weight="600" letter-spacing="2.5">流星的来处</text>
+  <g id="backward-extensions" stroke-width="1.9" stroke-opacity=".77"
+    stroke-linecap="round" stroke-dasharray="4 8">
+    <line id="extension-06" x1="312" y1="308" x2="520" y2="438" stroke="#8ae7e3"/>
+    <line id="extension-02" x1="494" y1="282" x2="520" y2="438" stroke="#8ae7e3"/>
+    <line id="extension-09" x1="758" y1="302" x2="520" y2="438" stroke="#8ae7e3"/>
+    <line id="extension-03" x1="902" y1="358" x2="740" y2="601" stroke="#ffbc9a"/>
+    <line id="extension-01" x1="890" y1="475" x2="520" y2="438" stroke="#8ae7e3"/>
+    <line id="extension-07" x1="622" y1="557" x2="520" y2="438" stroke="#8ae7e3"/>
+    <line id="extension-04" x1="452" y1="557" x2="520" y2="438" stroke="#8ae7e3"/>
+    <line id="extension-08" x1="330" y1="584" x2="546" y2="557" stroke="#ffbc9a"/>
+    <line id="extension-05" x1="259" y1="496" x2="520" y2="438" stroke="#8ae7e3"/>
+  </g>
+  <g id="meteor-tracks">
+    <g id="meteor-06">
+      <line class="trajectory" x1="312" y1="308" x2="232" y2="258"
+        stroke="url(#ink-06)" stroke-width="3.6" stroke-linecap="round" marker-end="url(#meteor-tip)"/>
+      <rect x="168" y="225" width="48" height="34" rx="11"
+        fill="#101b2b" stroke="#95afd3" stroke-opacity=".65"/>
+      <text class="number" x="192" y="248" fill="#f1f6ff" font-size="19"
+        letter-spacing="1" text-anchor="middle">06</text>
+    </g>
+    <g id="meteor-02">
+      <line class="trajectory" x1="494" y1="282" x2="481" y2="204"
+        stroke="url(#ink-02)" stroke-width="3.6" stroke-linecap="round" marker-end="url(#meteor-tip)"/>
+      <rect x="421" y="168" width="48" height="34" rx="11"
+        fill="#101b2b" stroke="#95afd3" stroke-opacity=".65"/>
+      <text class="number" x="445" y="191" fill="#f1f6ff" font-size="19"
+        letter-spacing="1" text-anchor="middle">02</text>
+    </g>
+    <g id="meteor-09">
+      <line class="trajectory" x1="758" y1="302" x2="842" y2="254"
+        stroke="url(#ink-09)" stroke-width="3.6" stroke-linecap="round" marker-end="url(#meteor-tip)"/>
+      <rect x="856" y="215" width="48" height="34" rx="11"
+        fill="#101b2b" stroke="#95afd3" stroke-opacity=".65"/>
+      <text class="number" x="880" y="238" fill="#f1f6ff" font-size="19"
+        letter-spacing="1" text-anchor="middle">09</text>
+    </g>
+    <g id="meteor-03">
+      <line class="trajectory" x1="902" y1="358" x2="956" y2="277"
+        stroke="url(#ink-03)" stroke-width="3.6" stroke-linecap="round" marker-end="url(#warm-tip)"/>
+      <rect x="971" y="239" width="48" height="34" rx="11"
+        fill="#2a1b24" stroke="#ffbc9a" stroke-opacity=".65"/>
+      <text class="number" x="995" y="262" fill="#ffe5d7" font-size="19"
+        letter-spacing="1" text-anchor="middle">03</text>
+    </g>
+    <g id="meteor-01">
+      <line class="trajectory" x1="890" y1="475" x2="990" y2="485"
+        stroke="url(#ink-01)" stroke-width="3.6" stroke-linecap="round" marker-end="url(#meteor-tip)"/>
+      <rect x="1006" y="474" width="48" height="34" rx="11"
+        fill="#101b2b" stroke="#95afd3" stroke-opacity=".65"/>
+      <text class="number" x="1030" y="497" fill="#f1f6ff" font-size="19"
+        letter-spacing="1" text-anchor="middle">01</text>
+    </g>
+    <g id="meteor-07">
+      <line class="trajectory" x1="622" y1="557" x2="676" y2="620"
+        stroke="url(#ink-07)" stroke-width="3.6" stroke-linecap="round" marker-end="url(#meteor-tip)"/>
+      <rect x="691" y="630" width="48" height="34" rx="11"
+        fill="#101b2b" stroke="#95afd3" stroke-opacity=".65"/>
+      <text class="number" x="715" y="653" fill="#f1f6ff" font-size="19"
+        letter-spacing="1" text-anchor="middle">07</text>
+    </g>
+    <g id="meteor-04">
+      <line class="trajectory" x1="452" y1="557" x2="412" y2="627"
+        stroke="url(#ink-04)" stroke-width="3.6" stroke-linecap="round" marker-end="url(#meteor-tip)"/>
+      <rect x="354" y="635" width="48" height="34" rx="11"
+        fill="#101b2b" stroke="#95afd3" stroke-opacity=".65"/>
+      <text class="number" x="378" y="658" fill="#f1f6ff" font-size="19"
+        letter-spacing="1" text-anchor="middle">04</text>
+    </g>
+    <g id="meteor-08">
+      <line class="trajectory" x1="330" y1="584" x2="234" y2="596"
+        stroke="url(#ink-08)" stroke-width="3.6" stroke-linecap="round" marker-end="url(#warm-tip)"/>
+      <rect x="169" y="585" width="48" height="34" rx="11"
+        fill="#2a1b24" stroke="#ffbc9a" stroke-opacity=".65"/>
+      <text class="number" x="193" y="608" fill="#ffe5d7" font-size="19"
+        letter-spacing="1" text-anchor="middle">08</text>
+    </g>
+    <g id="meteor-05">
+      <line class="trajectory" x1="259" y1="496" x2="151" y2="520"
+        stroke="url(#ink-05)" stroke-width="3.6" stroke-linecap="round" marker-end="url(#meteor-tip)"/>
+      <rect x="85" y="504" width="48" height="34" rx="11"
+        fill="#101b2b" stroke="#95afd3" stroke-opacity=".65"/>
+      <text class="number" x="109" y="527" fill="#f1f6ff" font-size="19"
+        letter-spacing="1" text-anchor="middle">05</text>
+    </g>
+  </g>
+  <g id="radiant" fill="#8ae7e3">
+    <circle cx="520" cy="438" r="22" opacity=".13"/>
+    <circle cx="520" cy="438" r="12" fill="#102732" stroke="#a8f5f1" stroke-width="1.8"/>
+    <circle id="intersection" cx="520" cy="438" r="4.25" fill="#dcfffa"/>
+    <path d="M530 428L554 375H565" fill="none" stroke="#a8f5f1"
+      stroke-opacity=".73" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="573" y="381" fill="#caf6f4" font-size="18" font-weight="600">交点</text>
+  </g>
+  <g id="answer-key">
+    <path d="M65 729h25" stroke="#8ae7e3" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 6"/>
+    <text x="104" y="737" fill="#b4eceb" font-size="21" font-weight="600">同源轨迹</text>
+    <text x="218" y="737" class="number" fill="#e3eaf6" font-size="21" xml:space="preserve">01  02  04  05  06  07  09</text>
+    <path d="M896 729h25" stroke="#ffbc9a" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 6"/>
+    <text x="935" y="737" fill="#ffbc9a" font-size="21" font-weight="600">干扰项</text>
+    <text x="1035" y="737" class="number" fill="#ffe4d5" font-size="21" xml:space="preserve">03  08</text>
+  </g>
+</svg>
